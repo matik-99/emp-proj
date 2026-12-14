@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api';
-import type { Attribute, Category, DictionaryValue } from '../types';
+import { DictionaryValuesView } from './DictionaryValuesView';
+import type { Attribute, Category } from '../types';
 
 interface AttributesViewProps {
   categories: Category[];
@@ -24,9 +25,6 @@ export function AttributesView({
   const [multiValued, setMultiValued] = useState(false);
   const [assignCategoryId, setAssignCategoryId] = useState('');
   const [assignAttributeId, setAssignAttributeId] = useState('');
-  const [dictAttrId, setDictAttrId] = useState('');
-  const [dictValue, setDictValue] = useState('');
-  const [dictItems, setDictItems] = useState<DictionaryValue[]>([]);
 
   const createAttr = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,32 +44,6 @@ export function AttributesView({
     try {
       await api.assignAttributeToCategory(Number(assignCategoryId), Number(assignAttributeId));
       notify('Attribute assigned to category!');
-    } catch (err) {
-      onError(err);
-    }
-  };
-
-  const loadDict = async (attributeId: string) => {
-    setDictAttrId(attributeId);
-    if (!attributeId) {
-      setDictItems([]);
-      return;
-    }
-    try {
-      const page = await api.getDictionaryValues(attributeId);
-      setDictItems(page.content || []);
-    } catch (err) {
-      onError(err);
-    }
-  };
-
-  const addDict = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    try {
-      await api.addDictionaryValue(Number(dictAttrId), dictValue);
-      setDictValue('');
-      notify('Dictionary value added!');
-      await loadDict(dictAttrId);
     } catch (err) {
       onError(err);
     }
@@ -111,26 +83,7 @@ export function AttributesView({
         </form>
       </div>
 
-      <div>
-        <h2>Dictionary Values</h2>
-        <select value={dictAttrId} onChange={(event) => void loadDict(event.target.value)}>
-          <option value="">Select DICTIONARY Attribute</option>
-          {attributes.filter((attribute) => attribute.dataType === 'DICTIONARY').map((attribute) => (
-            <option key={attribute.id} value={attribute.id}>{attribute.name} ({attribute.code})</option>
-          ))}
-        </select>
-        {dictAttrId && (
-          <div style={{ marginTop: 8 }}>
-            <form onSubmit={addDict} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-              <input placeholder="New dictionary value" value={dictValue} onChange={(event) => setDictValue(event.target.value)} required />
-              <button type="submit">Add Value</button>
-            </form>
-            <ul>
-              {dictItems.map((item) => <li key={item.id}>{item.value} (id: {item.id})</li>)}
-            </ul>
-          </div>
-        )}
-      </div>
+      <DictionaryValuesView attributes={attributes} notify={notify} onError={onError} />
 
       <div>
         <h2>All Attributes ({attributes.length})</h2>

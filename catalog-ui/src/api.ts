@@ -53,6 +53,26 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ value }),
     }),
+  updateDictionaryValue: (
+    attributeId: number,
+    dictionaryValueId: number,
+    value: string,
+  ) =>
+    request<DictionaryValue>(
+      `/attributes/${attributeId}/dictionary/${dictionaryValueId}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ value }),
+      },
+    ),
+  deleteDictionaryValue: (
+    attributeId: number,
+    dictionaryValueId: number,
+  ) =>
+    request<null>(
+      `/attributes/${attributeId}/dictionary/${dictionaryValueId}`,
+      { method: 'DELETE' },
+    ),
   getProducts: ({ categoryId, status, q }: { categoryId?: number; status?: string; q?: string } = {}) => {
     const params = new URLSearchParams();
     if (categoryId != null) params.set('categoryId', String(categoryId));
