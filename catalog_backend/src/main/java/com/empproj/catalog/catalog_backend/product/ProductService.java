@@ -71,6 +71,7 @@ public class ProductService {
     public record ProductResponse(
             Long id,
             String ean,
+            String name,
             Long categoryId,
             String categoryFullPath,
             ProductStatus status,
@@ -82,6 +83,7 @@ public class ProductService {
             return new ProductResponse(
                     product.getId(),
                     product.getEan(),
+                    product.getName(),
                     product.getCategory().getId(),
                     product.getCategory().getFullPath(),
                     product.getStatus(),
