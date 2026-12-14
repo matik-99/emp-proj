@@ -1,0 +1,53 @@
+export type AttributeDataType = 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DICTIONARY';
+
+export interface Category {
+  id: number;
+  name: string;
+  path: string;
+  fullPath: string;
+}
+
+export interface Attribute {
+  id: number;
+  code: string;
+  name: string;
+  dataType: AttributeDataType;
+  required: boolean;
+  multiValued: boolean;
+}
+
+export interface DictionaryValue {
+  id: number;
+  value: string;
+}
+
+export interface Page<T> {
+  content?: T[] | null;
+  totalElements: number;
+}
+
+export interface ProductAttributeInput {
+  attributeId: number;
+  valueText: string | null;
+  valueNumber: number | null;
+  valueBoolean: boolean | null;
+  dictionaryValueId: number | null;
+}
+
+export interface Product {
+  id: number;
+  ean: string;
+  name: string;
+  categoryFullPath: string;
+  status: string;
+  version: number;
+  attributes: unknown;
+}
+
+export interface ProductCreateInput {
+  ean: string;
+  name: string;
+  categoryId: number;
+  status: string;
+  attributes: ProductAttributeInput[];
+}

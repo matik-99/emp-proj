@@ -1,0 +1,76 @@
+import type {
+  Attribute,
+  Category,
+  DictionaryValue,
+  Page,
+  Product,
+  ProductAttributeInput,
+  ProductCreateInput,
+} from './types';
+
+const BASE_URL = 'http://localhost:8080/api';
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+
+  if (res.status === 204) return null as T;
+  return (await res.json()) as T;
+}
+
+export const api = {
+  getCategories: () => request<Category[]>('/categories'),
+  getCategory: (categoryId: number) => request<Category>(`/categories/${categoryId}`),
+  createCategory: (body: { name: string; parentId: number | null }) =>
+    request<Category>('/categories', { method: 'POST', body: JSON.stringify(body) }),
+  deleteCategory: (categoryId: number) =>
+    request<null>(`/categories/${categoryId}`, { method: 'DELETE' }),
+  getAttributes: () => request<Attribute[]>('/attributes'),
+  createAttribute: (body: Omit<Attribute, 'id'>) =>
+    request<Attribute>('/attributes', { method: 'POST', body: JSON.stringify(body) }),
+  deleteAttribute: (attributeId: number) =>
+    request<null>(`/attributes/${attributeId}`, { method: 'DELETE' }),
+  assignAttributeToCategory: (categoryId: number, attributeId: number) =>
+    request<null>(`/categories/${categoryId}/attributes/${attributeId}`, { method: 'POST' }),
+  getCategoryEffectiveAttributes: (categoryId: string) =>
+    request<Attribute[]>(`/categories/${categoryId}/attributes`),
+  getDictionaryValues: (attributeId: number | string, q = '') =>
+    request<Page<DictionaryValue>>(
+      `/attributes/${attributeId}/dictionary?query=${encodeURIComponent(q)}&size=50`,
+    ),
+  addDictionaryValue: (attributeId: number, value: string) =>
+    request<DictionaryValue>(`/attributes/${attributeId}/dictionary`, {
+      method: 'POST',
+      body: JSON.stringify({ value }),
+    }),
+  getProducts: ({ categoryId, status, q }: { categoryId?: number; status?: string; q?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (categoryId != null) params.set('categoryId', String(categoryId));
+    if (status) params.set('status', status);
+    if (q) params.set('query', q);
+    const query = params.toString();
+    return request<Page<Product>>(`/products${query ? `?${query}` : ''}`);
+  },
+  getProduct: (productId: number) => request<Product>(`/products/${productId}`),
+  createProduct: (body: ProductCreateInput) =>
+    request<Product>('/products', { method: 'POST', body: JSON.stringify(body) }),
+  updateProduct: (productId: number, body: Partial<ProductCreateInput>) =>
+    request<Product>(`/products/${productId}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  updateProductAttributes: (productId: number, attributes: ProductAttributeInput[]) =>
+    request<null>(`/products/${productId}/atributes`, {
+      method: 'PUT',
+      body: JSON.stringify(attributes),
+    }),
+  deleteProduct: (productId: number) =>
+    request<null>(`/products/${productId}`, { method: 'DELETE' }),
+};
