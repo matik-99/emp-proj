@@ -4,6 +4,7 @@ import com.empproj.catalog.catalog_backend.attribute.AttributeService.AttributeR
 import com.empproj.catalog.catalog_backend.attribute.AttributeService.CreateAttributeRequest;
 import com.empproj.catalog.catalog_backend.attribute.AttributeService.DictionaryValueResponse;
 import com.empproj.catalog.catalog_backend.attribute.AttributeService.CreateDictionaryValueRequest;
+import com.empproj.catalog.catalog_backend.attribute.AttributeService.UpdateDictionaryValueRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -66,6 +68,22 @@ public class AttributeController {
                                                           @RequestParam(required = false) String query,
                                                           @PageableDefault(size = 25) Pageable pageable) {
         return attributeService.searchDictionaryValue(attributeId, query, pageable);
+    }
+
+    @PutMapping("/attributes/{attributeId}/dictionary/{dictionaryValueId}")
+    public DictionaryValueResponse updateDictionaryValue(
+            @PathVariable Long attributeId,
+            @PathVariable Long dictionaryValueId,
+            @RequestBody UpdateDictionaryValueRequest request) {
+        return attributeService.updateDictionaryValue(attributeId, dictionaryValueId, request);
+    }
+
+    @DeleteMapping("/attributes/{attributeId}/dictionary/{dictionaryValueId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteDictionaryValue(
+            @PathVariable Long attributeId,
+            @PathVariable Long dictionaryValueId) {
+        attributeService.deleteDictionaryValue(attributeId, dictionaryValueId);
     }
 
     @DeleteMapping("/attributes/{attributeId}")

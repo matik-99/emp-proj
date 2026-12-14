@@ -29,6 +29,17 @@ class DeleteControllerTest {
     }
 
     @Test
+    void deleteDictionaryValueReturns204() throws Exception {
+        AttributeService service = mock(AttributeService.class);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new AttributeController(service)).build();
+
+        mockMvc.perform(delete("/api/attributes/10/dictionary/20"))
+                .andExpect(status().isNoContent());
+
+        verify(service).deleteDictionaryValue(10L, 20L);
+    }
+
+    @Test
     void deleteCategoryReturns204() throws Exception {
         CategoryService service = mock(CategoryService.class);
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(new CategoryController(service)).build();

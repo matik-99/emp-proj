@@ -63,6 +63,8 @@ public class AttributeService {
 
     public record CreateDictionaryValueRequest(String value) {}
 
+    public record UpdateDictionaryValueRequest(String value) {}
+
     public AttributeService(AttributeRepository attributeRepository, CategoryService categoryService, CategoryAttributeRepository categoryAttributeRepository, DictionaryValueRepository dictionaryValueRepository) {
         this.attributeRepository = attributeRepository;
         this.categoryService = categoryService;
@@ -134,6 +136,57 @@ public class AttributeService {
     public void deleteAttribute(Long attributeId) {
         Attribute attribute = getByIdOrThrow(attributeId);
         attributeRepository.delete(attribute);
+    }
+
+    @Transactional
+    public DictionaryValueResponse updateDictionaryValue(
+            Long attributeId,
+            Long dictionaryValueId,
+            UpdateDictionaryValueRequest request) {
+        Attribute attribute = getByIdOrThrow(attributeId);
+        if (attribute.getDataType() != DataType.DICTIONARY) {
+            throw new IllegalArgumentException("Attribute is not DICTIONARY attribute");
+        }
+
+        DictionaryValue dictionaryValue = dictionaryValueRepository.findById(dictionaryValueId)
+                .orElseThrow(() -> new IllegalArgumentException("Dictionary value not found: " + dictionaryValueId));
+        if (!attributeId.equals(dictionaryValue.getAttributeId())) {
+            throw new IllegalArgumentException(
+                    "Dictionary value " + dictionaryValueId + " does not belong to attribute " + attributeId);
+        }
+
+        String rawValue = request.value();
+        String value = rawValue == null ? "" : rawValue.trim();
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Dictionary value cannot be empty");
+        }
+
+        dictionaryValueRepository.findByAttributeIdAndValueIgnoreCase(attributeId, value)
+                .ifPresent(existing -> {
+                    if (!existing.getId().equals(dictionaryValueId)) {
+                        throw new IllegalArgumentException("Dictionary value already exists: " + value);
+                    }
+                });
+
+        dictionaryValue.setValue(value);
+        return DictionaryValueResponse.from(dictionaryValueRepository.saveAndFlush(dictionaryValue));
+    }
+
+    @Transactional
+    public void deleteDictionaryValue(Long attributeId, Long dictionaryValueId) {
+        Attribute attribute = getByIdOrThrow(attributeId);
+        if (attribute.getDataType() != DataType.DICTIONARY) {
+            throw new IllegalArgumentException("Attribute is not DICTIONARY attribute");
+        }
+
+        DictionaryValue dictionaryValue = dictionaryValueRepository.findById(dictionaryValueId)
+                .orElseThrow(() -> new IllegalArgumentException("Dictionary value not found: " + dictionaryValueId));
+        if (!attributeId.equals(dictionaryValue.getAttributeId())) {
+            throw new IllegalArgumentException(
+                    "Dictionary value " + dictionaryValueId + " does not belong to attribute " + attributeId);
+        }
+
+        dictionaryValueRepository.delete(dictionaryValue);
     }
 
     public List<Attribute> resolveEffectiveAttributesForCategory(Category category) {
