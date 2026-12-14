@@ -51,4 +51,16 @@ public class AttributeController {
     public DictionaryValueResponse addDictionaryValue(@PathVariable Long attributeId, CreateDictionaryValueRequest request) {
         return attributeService.createDictionaryValue(attributeId, request);
     }
+
+    @GetMapping("/categories/{categoryId}/attributes")
+    public List<AttributeResponse> getCategoryAttributes(@PathVariable Long categoryId) {
+        return attributeService.getEffectiveAttributesForCategory(categoryId);
+    }
+
+    @GetMapping("/attributes/{attributeId}/dictionary")
+    public Page<DictionaryValueResponse> searchDictionary(@PathVariable Long attributeId,
+                                                          @RequestParam(required = false) String query,
+                                                          @PageableDefault(size = 25) Pageable pageable) {
+        return attributeService.searchDictionaryValue(attributeId, query, pageable);
+    }
 }

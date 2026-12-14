@@ -1,8 +1,11 @@
 package com.empproj.catalog.catalog_backend.attribute;
 
 import com.empproj.catalog.catalog_backend.attribute.Attribute.DataType;
+import com.empproj.catalog.catalog_backend.category.Category;
 import com.empproj.catalog.catalog_backend.category.CategoryService;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -125,5 +128,29 @@ public class AttributeService {
                     }
                 });
 
+    }
+
+    public List<Attribute> resolveEffectiveAttributesForCategory(Category category) {
+        List<Long> ancestorIds = category.getAncestorIds();
+        if (ancestorIds.isEmpty()) {
+            return List.of();
+        }
+        return categoryAttributeRepository.findEffectiveAttributesForCategoryIds(ancestorIds);
+    }
+
+    public List<AttributeResponse> getEffectiveAttributesForCategory(Long categoryId) {
+        Category category = categoryService.getByIdOrThrow(categoryId);
+        return resolveEffectiveAttributesForCategory(category).stream().map(AttributeService.AttributeResponse::from).toList();
+    }
+
+    public Page<DictionaryValueResponse> searchDictionaryValue(Long attributeId, String query, Pageable pageable) {
+        Attribute attribute = getByIdOrThrow(attributeId);
+        if (attribute.getDataType() != DataType.DICTIONARY) {
+            throw new IllegalArgumentException("Attribute is not DICTIONARY attribute");
+        }
+
+        String normalizedQuery = query != null ? query.trim() : "";
+        return dictionaryValueRepository.searchByAttributeAndPrefix(attributeId, normalizedQuery, pageable)
+                .map(DictionaryValueResponse::from);
     }
 }

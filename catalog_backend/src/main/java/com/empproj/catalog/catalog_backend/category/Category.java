@@ -11,6 +11,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.util.Arrays;
+import java.util.List;
+
 @Entity
 @Table(name = "categories")
 public class Category {
@@ -39,6 +42,13 @@ public class Category {
         this.name = name;
         this.path = path;
         this.fullPath = fullPath;
+    }
+
+    public List<Long> getAncestorIds() {
+        return Arrays.stream(path.split("/"))
+                .filter(segment -> !segment.isBlank())
+                .map(Long::valueOf)
+                .toList();
     }
 
     public Long getId() {
