@@ -1,0 +1,84 @@
+package com.empproj.catalog.catalog_backend.product;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "product_attribute_values")
+public class ProductAttributeValue {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "product_id", nullable = false)
+    private Long productId;
+
+    @Column(name = "attribute_id", nullable = false)
+    private Long attributeId;
+
+    @Column(name = "value_text", columnDefinition = "TEXT")
+    private String valueText;
+
+    @Column(name = "value_number")
+    private BigDecimal valueNumber;
+
+    @Column(name = "value_boolean")
+    private Boolean valueBoolean;
+
+    @Column(name = "dictionary_value_id")
+    private Long dictionaryValueId;
+
+    @Column(name = "is_orphaned",  nullable = false)
+    private Boolean isOrphaned = false;
+
+    protected ProductAttributeValue() {}
+
+    public ProductAttributeValue(Long productId, Long attributeId, String valueText, BigDecimal valueNumber, Boolean valueBoolean, Long dictionaryValueId) {
+        this.productId = productId;
+        this.attributeId = attributeId;
+        this.valueText = valueText;
+        this.valueNumber = valueNumber;
+        this.valueBoolean = valueBoolean;
+        this.dictionaryValueId = dictionaryValueId;
+        this.isOrphaned = false;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getProductId() {
+        return productId;
+    }
+
+    public Long getAttributeId() {
+        return attributeId;
+    }
+
+    public String getValueText() {
+        return valueText;
+    }
+
+    public BigDecimal getValueNumber() {
+        return valueNumber;
+    }
+
+    public Boolean getValueBoolean() {
+        return valueBoolean;
+    }
+
+    public Long getDictionaryValueId() {
+        return dictionaryValueId;
+    }
+
+    public Boolean getOrphaned() {
+        return isOrphaned;
+    }
+}
