@@ -5,7 +5,7 @@ import com.empproj.catalog.catalog_backend.product.ProductService.ProductRespons
 import com.empproj.catalog.catalog_backend.product.ProductService.CreateProductRequest;
 import com.empproj.catalog.catalog_backend.product.ProductService.UpdateProductRequest;
 import com.empproj.catalog.catalog_backend.product.ProductService.AttributeValueInput;
-
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -64,7 +64,7 @@ public class ProductController {
     @PutMapping("/{productId}/atributes")
     public ProductResponse updateProductAttributes(
             @PathVariable Long productId,
-            @RequestBody List<AttributeValueInput> attributes) {
+            @RequestBody List<@Valid AttributeValueInput> attributes) {
         return productService.replaceAttributeValues(productId, attributes);
     }
 }

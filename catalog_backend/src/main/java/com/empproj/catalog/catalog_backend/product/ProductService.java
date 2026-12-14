@@ -7,6 +7,10 @@ import com.empproj.catalog.catalog_backend.attribute.DictionaryValueRepository;
 import com.empproj.catalog.catalog_backend.category.Category;
 import com.empproj.catalog.catalog_backend.category.CategoryService;
 import com.empproj.catalog.catalog_backend.product.Product.ProductStatus;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -89,22 +93,29 @@ public class ProductService {
     }
 
     public record AttributeValueInput(
-       Long attributeId,
-       String valueText,
-       BigDecimal valueNumber,
-       Boolean valueBoolean,
-       Long dictionaryValueId
+            @NotNull(message = "attributeId is required")
+            Long attributeId,
+            String valueText,
+            BigDecimal valueNumber,
+            Boolean valueBoolean,
+            Long dictionaryValueId
     ) {}
 
     public record CreateProductRequest(
+            @NotBlank(message = "ean is required")
+            @Size(max = 32, message = "ean must be at most 32 characters")
             String ean,
+            @NotBlank(message = "name is required")
+            @Size(max = 500, message = "name must be at most 500 characters")
             String name,
+            @NotNull(message = "categoryId is required")
             Long categoryId,
             ProductStatus status,
-            List<AttributeValueInput> attributes
+            List<@Valid AttributeValueInput> attributes
     ) {}
 
     public record UpdateProductRequest(
+            @Size(max = 500, message = "name must be at most 500 characters")
             String name,
             Long categoryId,
             ProductStatus status,
