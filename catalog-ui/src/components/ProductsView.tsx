@@ -8,14 +8,10 @@ import type {
   Product,
   ProductAttributeInput,
 } from '../types';
-
-interface ProductsViewProps {
-  categories: Category[];
-  productsPage: Page<Product>;
-  onRefresh: () => Promise<void>;
-  notify: (message: string) => void;
-  onError: (error: unknown) => void;
-}
+import { BooleanAttributeField } from './BooleanAttributeField';
+import { DictionaryAttributeField } from './DictionaryAttributeField';
+import { NumberAttributeField } from './NumberAttributeField';
+import { TextAttributeField } from './TextAttributeField';
 
 export function ProductsView({
   categories,
@@ -23,7 +19,13 @@ export function ProductsView({
   onRefresh,
   notify,
   onError,
-}: ProductsViewProps) {
+}: {
+  categories: Category[];
+  productsPage: Page<Product>;
+  onRefresh: () => Promise<void>;
+  notify: (message: string) => void;
+  onError: (error: unknown) => void;
+}) {
   const [ean, setEan] = useState('');
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -110,34 +112,30 @@ export function ProductsView({
         {effectiveAttrs.length > 0 && (
           <div style={{ padding: 12, background: '#f8fafc', borderRadius: 6 }}>
             <strong>Inherited / Effective Attributes:</strong>
-            {effectiveAttrs.map((attribute) => (
-              <div key={attribute.id} style={{ marginTop: 8 }}>
-                <label style={{ display: 'block', fontSize: 13 }}>
-                  {attribute.name} ({attribute.dataType}) {attribute.required ? '*' : ''}
-                </label>
-                {attribute.dataType === 'TEXT' && (
-                  <input value={attrInputs[attribute.id] || ''} onChange={(event) => setAttrValue(attribute.id, event.target.value)} />
-                )}
-                {attribute.dataType === 'NUMBER' && (
-                  <input type="number" step="any" value={attrInputs[attribute.id] || ''} onChange={(event) => setAttrValue(attribute.id, event.target.value)} />
-                )}
-                {attribute.dataType === 'BOOLEAN' && (
-                  <select value={attrInputs[attribute.id] || ''} onChange={(event) => setAttrValue(attribute.id, event.target.value)}>
-                    <option value="">-- unset --</option>
-                    <option value="true">true</option>
-                    <option value="false">false</option>
-                  </select>
-                )}
-                {attribute.dataType === 'DICTIONARY' && (
-                  <select value={attrInputs[attribute.id] || ''} onChange={(event) => setAttrValue(attribute.id, event.target.value)}>
-                    <option value="">-- select value --</option>
-                    {(dictOptions[attribute.id] || []).map((value) => (
-                      <option key={value.id} value={value.id}>{value.value}</option>
-                    ))}
-                  </select>
-                )}
-              </div>
-            ))}
+            {effectiveAttrs.map((attribute) => {
+              const fieldProps = {
+                attribute,
+                value: attrInputs[attribute.id] || '',
+                onValueChange: setAttrValue,
+              };
+
+              switch (attribute.dataType) {
+                case 'TEXT':
+                  return <TextAttributeField key={attribute.id} {...fieldProps} />;
+                case 'NUMBER':
+                  return <NumberAttributeField key={attribute.id} {...fieldProps} />;
+                case 'BOOLEAN':
+                  return <BooleanAttributeField key={attribute.id} {...fieldProps} />;
+                case 'DICTIONARY':
+                  return (
+                    <DictionaryAttributeField
+                      key={attribute.id}
+                      {...fieldProps}
+                      dictionaryValues={dictOptions[attribute.id] || []}
+                    />
+                  );
+              }
+            })}
           </div>
         )}
 

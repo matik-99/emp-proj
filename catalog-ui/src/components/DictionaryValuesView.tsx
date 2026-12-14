@@ -2,17 +2,15 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../api';
 import type { Attribute, DictionaryValue } from '../types';
 
-interface DictionaryValuesViewProps {
-  attributes: Attribute[];
-  notify: (message: string) => void;
-  onError: (error: unknown) => void;
-}
-
 export function DictionaryValuesView({
   attributes,
   notify,
   onError,
-}: DictionaryValuesViewProps) {
+}: {
+  attributes: Attribute[];
+  notify: (message: string) => void;
+  onError: (error: unknown) => void;
+}) {
   const [dictAttrId, setDictAttrId] = useState('');
   const [dictValue, setDictValue] = useState('');
   const [dictItems, setDictItems] = useState<DictionaryValue[]>([]);
