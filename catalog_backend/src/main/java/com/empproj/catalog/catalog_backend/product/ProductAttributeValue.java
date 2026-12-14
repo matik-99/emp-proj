@@ -78,7 +78,7 @@ public class ProductAttributeValue {
         return dictionaryValueId;
     }
 
-    public Boolean getOrphaned() {
+    public Boolean isOrphaned() {
         return isOrphaned;
     }
 }

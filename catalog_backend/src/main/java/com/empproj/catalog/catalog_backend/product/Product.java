@@ -11,6 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -56,6 +58,20 @@ public class Product {
         this.name = name;
         this.category = category;
         this.status = status != null ? status : ProductStatus.DRAFT;
+    }
+
+    @PrePersist
+    void onCreate() {
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    public void touch() {
+        this.updatedAt = Instant.now();
     }
 
     public Long getId() {

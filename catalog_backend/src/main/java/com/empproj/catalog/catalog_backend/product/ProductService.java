@@ -7,6 +7,7 @@ import com.empproj.catalog.catalog_backend.attribute.DictionaryValueRepository;
 import com.empproj.catalog.catalog_backend.category.Category;
 import com.empproj.catalog.catalog_backend.category.CategoryService;
 import com.empproj.catalog.catalog_backend.product.Product.ProductStatus;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -58,7 +59,7 @@ public class ProductService {
                     productAttributeValue.getValueNumber(),
                     productAttributeValue.getValueBoolean(),
                     productAttributeValue.getDictionaryValueId(),
-                    productAttributeValue.getOrphaned()
+                    productAttributeValue.isOrphaned()
             );
         }
     }
@@ -101,6 +102,13 @@ public class ProductService {
             Long categoryId,
             ProductStatus status,
             List<AttributeValueInput> attributes
+    ) {}
+
+    public record UpdateProductRequest(
+            String name,
+            Long categoryId,
+            ProductStatus status,
+            Long version
     ) {}
 
     public Product getByIdOrThrow(Long productId) {
@@ -192,6 +200,7 @@ public class ProductService {
         };
     }
 
+    @Transactional
     public ProductResponse create(CreateProductRequest request) {
         String ean = request.ean() == null ? "" : request.ean().trim();
         if (ean.isEmpty()) {
@@ -258,5 +267,91 @@ public class ProductService {
         return page.map(product -> ProductResponse.from(
                 product,
                 valuesByProductId.getOrDefault(product.getId(), List.of())));
+    }
+
+    @Transactional
+    public ProductResponse updateProduct(Long productId, UpdateProductRequest request) {
+        Product product = getByIdOrThrow(productId);
+
+        if (request.version() != null && !request.version().equals(product.getVersion())) {
+            throw new OptimisticLockingFailureException(
+                    "Product " + productId + " was modified concurrently (expected version "
+                            + request.version() + ", actual " + product.getVersion() + ")"
+            );
+        }
+
+        if (request.name() != null) {
+            String trimmedName = request.name().trim();
+            if (trimmedName.isEmpty()) {
+                throw new IllegalArgumentException("Product name cannot be blank");
+            }
+            product.setName(trimmedName);
+        }
+
+        boolean categoryChanged = false;
+        if (request.categoryId() != null && !request.categoryId().equals(product.getCategory().getId())) {
+            Category newCategory = categoryService.getByIdOrThrow(request.categoryId());
+            product.setCategory(newCategory);
+            categoryChanged = true;
+        }
+
+        if (categoryChanged) {
+            List<Long> allowedIds = attributeService.resolveEffectiveAttributesForCategory(product.getCategory())
+                    .stream()
+                    .map(Attribute::getId)
+                    .toList();
+            if (allowedIds.isEmpty()) {
+                productAttributeValueRepository.markAllOrphanedByProductId(product.getId());
+            } else {
+                productAttributeValueRepository.updateOrphanedFlags(product.getId(), allowedIds);
+            }
+        }
+
+        ProductStatus status = request.status() != null ? request.status() : product.getStatus();
+        List<ProductAttributeValue> currentValues = productAttributeValueRepository.findAllByProductId(product.getId());
+
+        if (status == ProductStatus.ACTIVE) {
+            validateRequiredAttributesPresent(product.getCategory(), currentValues);
+        }
+
+        product.setStatus(status);
+        product.touch();
+        productRepository.saveAndFlush(product);
+
+        return ProductResponse.from(product, currentValues);
+    }
+
+    private void validateRequiredAttributesPresent(Category category, List<ProductAttributeValue> existingValues) {
+        List<Attribute> effectiveAttributes = attributeService.resolveEffectiveAttributesForCategory(category);
+        Set<Long> activeAttrIds = existingValues.stream()
+                .filter(v -> !v.isOrphaned())
+                .map(ProductAttributeValue::getAttributeId)
+                .collect(Collectors.toSet());
+
+        for (Attribute attr : effectiveAttributes) {
+            if (attr.isRequired() && !activeAttrIds.contains(attr.getId())) {
+                throw new IllegalArgumentException("Cannot activate product; missing required attribute: " + attr.getCode());
+            }
+        }
+    }
+
+    @Transactional
+    public ProductResponse replaceAttributeValues(Long productId, List<AttributeValueInput> inputValues) {
+        Product product = getByIdOrThrow(productId);
+        List<AttributeValueInput> resolvedInputs = inputValues != null ? inputValues : List.of();
+
+        List<ProductAttributeValue> attributeValues = validateAndBuildAttributeValues(
+                resolvedInputs,
+                product.getCategory(),
+                product.getId(),
+                product.getStatus() == ProductStatus.ACTIVE
+        );
+
+        productAttributeValueRepository.deleteAllByProductId(product.getId());
+        List<ProductAttributeValue> savedAttributeValues = productAttributeValueRepository.saveAll(attributeValues);
+
+        product.touch();
+        Product savedProduct = productRepository.saveAndFlush(product);
+        return ProductResponse.from(savedProduct, savedAttributeValues);
     }
 }
