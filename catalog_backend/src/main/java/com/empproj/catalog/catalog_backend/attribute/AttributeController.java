@@ -49,7 +49,10 @@ public class AttributeController {
 
     @PostMapping("/attributes/{attributeId}/dictionary")
     @ResponseStatus(HttpStatus.CREATED)
-    public DictionaryValueResponse addDictionaryValue(@PathVariable Long attributeId, CreateDictionaryValueRequest request) {
+    public DictionaryValueResponse addDictionaryValue(
+            @PathVariable Long attributeId,
+            @RequestBody CreateDictionaryValueRequest request) {
+
         return attributeService.createDictionaryValue(attributeId, request);
     }
 
