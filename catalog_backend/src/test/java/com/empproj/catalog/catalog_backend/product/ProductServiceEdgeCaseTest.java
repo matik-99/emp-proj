@@ -1,0 +1,315 @@
+package com.empproj.catalog.catalog_backend.product;
+
+import com.empproj.catalog.catalog_backend.attribute.Attribute;
+import com.empproj.catalog.catalog_backend.attribute.Attribute.DataType;
+import com.empproj.catalog.catalog_backend.attribute.AttributeService;
+import com.empproj.catalog.catalog_backend.attribute.DictionaryValue;
+import com.empproj.catalog.catalog_backend.attribute.DictionaryValueRepository;
+import com.empproj.catalog.catalog_backend.category.Category;
+import com.empproj.catalog.catalog_backend.category.CategoryService;
+import com.empproj.catalog.catalog_backend.product.Product.ProductStatus;
+import com.empproj.catalog.catalog_backend.product.ProductService.AttributeValueInput;
+import com.empproj.catalog.catalog_backend.product.ProductService.CreateProductRequest;
+import com.empproj.catalog.catalog_backend.product.ProductService.UpdateProductRequest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.lang.reflect.Field;
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.when;
+import org.springframework.dao.OptimisticLockingFailureException;
+
+@ExtendWith(MockitoExtension.class)
+class ProductServiceEdgeCaseTest {
+
+    @Mock
+    private CategoryService categoryService;
+    @Mock
+    private ProductRepository productRepository;
+    @Mock
+    private ProductAttributeValueRepository valueRepository;
+    @Mock
+    private AttributeService attributeService;
+    @Mock
+    private DictionaryValueRepository dictionaryValueRepository;
+
+    @InjectMocks
+    private ProductService productService;
+
+    @Test
+    void activeProductInDeepInheritanceUsesAllEffectiveAttributes() {
+        Category grandparent = category(1L, null, "Grandparent", "/");
+        Category parent = category(2L, grandparent, "Parent", "/1/");
+        Category child = category(3L, parent, "Child", "/1/2/");
+
+        Attribute grandparentText = attribute(10L, "grand_title", DataType.TEXT, true, false);
+        Attribute parentDictionary = attribute(11L, "parent_kind", DataType.DICTIONARY, false, false);
+        Attribute childNumber = attribute(12L, "child_count", DataType.NUMBER, false, true);
+
+        when(categoryService.getByIdOrThrow(3L)).thenReturn(child);
+        when(attributeService.resolveEffectiveAttributesForCategory(child))
+                .thenReturn(List.of(grandparentText, parentDictionary, childNumber));
+        when(productRepository.existsByEan("deep-001")).thenReturn(false);
+        when(productRepository.saveAndFlush(any(Product.class))).thenAnswer(invocation -> {
+            Product product = invocation.getArgument(0);
+            setId(product, 100L);
+            return product;
+        });
+        when(dictionaryValueRepository.findById(50L))
+                .thenReturn(java.util.Optional.of(new DictionaryValue(11L, "Standard")));
+        when(valueRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CreateProductRequest request = new CreateProductRequest(
+                "deep-001",
+                "Deep product",
+                3L,
+                ProductStatus.ACTIVE,
+                List.of(
+                        new AttributeValueInput(10L, "Required grandparent value", null, null, null),
+                        new AttributeValueInput(11L, null, null, null, 50L),
+                        new AttributeValueInput(12L, null, new BigDecimal("1"), null, null),
+                        new AttributeValueInput(12L, null, new BigDecimal("2"), null, null)
+                )
+        );
+
+        ProductService.ProductResponse response = productService.create(request);
+
+        assertEquals(3L, response.categoryId());
+        assertEquals(ProductStatus.ACTIVE, response.status());
+        assertEquals(4, response.attributes().size());
+    }
+
+    @Test
+    void activeProductStillRequiresGrandparentAttribute() {
+        Category grandparent = category(1L, null, "Grandparent", "/");
+        Category child = category(3L, grandparent, "Child", "/1/");
+        Attribute requiredGrandparent = attribute(10L, "grand_title", DataType.TEXT, true, false);
+
+        when(categoryService.getByIdOrThrow(3L)).thenReturn(child);
+        when(attributeService.resolveEffectiveAttributesForCategory(child))
+                .thenReturn(List.of(requiredGrandparent));
+
+        CreateProductRequest request = new CreateProductRequest(
+                "deep-002", "Missing grandparent", 3L, ProductStatus.ACTIVE, List.of()
+        );
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.create(request)
+        );
+        assertTrue(error.getMessage().contains("Missing required attribute"));
+    }
+
+    @Test
+    void categoryMoveMarksAttributeOrphanedAndMoveBackResetsIt() {
+        Category categoryA = category(20L, null, "Category A", "/");
+        Category categoryB = category(21L, null, "Category B", "/");
+        Attribute categoryAAttribute = attribute(30L, "category_a_only", DataType.TEXT, false, false);
+        Product product = new Product("move-001", "Moved product", categoryA, ProductStatus.DRAFT);
+        setId(product, 200L);
+
+        ProductAttributeValue value = new ProductAttributeValue(
+                200L, 30L, "A value", null, null, null
+        );
+
+        when(productRepository.findById(200L)).thenReturn(java.util.Optional.of(product));
+        when(categoryService.getByIdOrThrow(21L)).thenReturn(categoryB);
+        when(attributeService.resolveEffectiveAttributesForCategory(categoryB)).thenReturn(List.of());
+        doAnswer(invocation -> {
+            setBooleanField(value, "isOrphaned", true);
+            return null;
+        }).when(valueRepository).markAllOrphanedByProductId(200L);
+        when(valueRepository.findAllByProductId(200L)).thenReturn(List.of(value));
+
+        ProductService.ProductResponse moved = productService.updateProduct(
+                200L, new UpdateProductRequest(null, 21L, null, null)
+        );
+
+        assertTrue(moved.attributes().getFirst().orphaned());
+
+        when(categoryService.getByIdOrThrow(20L)).thenReturn(categoryA);
+        when(attributeService.resolveEffectiveAttributesForCategory(categoryA))
+                .thenReturn(List.of(categoryAAttribute));
+        doAnswer(invocation -> {
+            setBooleanField(value, "isOrphaned", false);
+            return null;
+        }).when(valueRepository).updateOrphanedFlags(eq(200L), eq(List.of(30L)));
+
+        ProductService.ProductResponse movedBack = productService.updateProduct(
+                200L, new UpdateProductRequest(null, 20L, null, null)
+        );
+
+        assertFalse(movedBack.attributes().getFirst().orphaned());
+    }
+
+    @Test
+    void activeValidationRequiresNewCategoryAttribute() {
+        Category categoryA = category(20L, null, "Category A", "/");
+        Category categoryB = category(21L, null, "Category B", "/");
+        Attribute newlyRequired = attribute(31L, "b_required", DataType.TEXT, true, false);
+        Product product = new Product("move-002", "Activate later", categoryA, ProductStatus.DRAFT);
+        setId(product, 201L);
+
+        when(productRepository.findById(201L)).thenReturn(java.util.Optional.of(product));
+        when(categoryService.getByIdOrThrow(21L)).thenReturn(categoryB);
+        when(attributeService.resolveEffectiveAttributesForCategory(categoryB))
+                .thenReturn(List.of(newlyRequired));
+        when(valueRepository.findAllByProductId(201L)).thenReturn(List.of());
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.updateProduct(
+                        201L,
+                        new UpdateProductRequest(null, 21L, ProductStatus.ACTIVE, null)
+                )
+        );
+
+        assertTrue(error.getMessage().contains("b_required"));
+    }
+
+    @Test
+    void dictionaryValueFromAnotherAttributeIsRejected() {
+        Category category = category(40L, null, "Dictionary category", "/");
+        Attribute submittedAttribute = attribute(40L, "color", DataType.DICTIONARY, false, false);
+        DictionaryValue otherAttributeValue = new DictionaryValue(41L, "Red");
+
+        when(categoryService.getByIdOrThrow(40L)).thenReturn(category);
+        when(attributeService.resolveEffectiveAttributesForCategory(category))
+                .thenReturn(List.of(submittedAttribute));
+        when(dictionaryValueRepository.findById(99L))
+                .thenReturn(java.util.Optional.of(otherAttributeValue));
+
+        CreateProductRequest request = new CreateProductRequest(
+                "dict-001",
+                "Wrong dictionary",
+                40L,
+                ProductStatus.DRAFT,
+                List.of(new AttributeValueInput(40L, null, null, null, 99L))
+        );
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.create(request)
+        );
+
+        assertTrue(error.getMessage().contains("does not belong"));
+    }
+
+    @Test
+    void singleValuedAttributeRejectsDuplicateValues() {
+        Category category = category(40L, null, "Single category", "/");
+        Attribute singleText = attribute(42L, "single_text", DataType.TEXT, false, false);
+
+        when(categoryService.getByIdOrThrow(40L)).thenReturn(category);
+        when(attributeService.resolveEffectiveAttributesForCategory(category))
+                .thenReturn(List.of(singleText));
+
+        CreateProductRequest request = new CreateProductRequest(
+                "single-001",
+                "Duplicate single value",
+                40L,
+                ProductStatus.DRAFT,
+                List.of(
+                        new AttributeValueInput(42L, "First", null, null, null),
+                        new AttributeValueInput(42L, "Second", null, null, null)
+                )
+        );
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.create(request)
+        );
+
+        assertTrue(error.getMessage().contains("single-valued"));
+    }
+
+    @Test
+    void orphanedRequiredAttributeDoesNotAllowActiveValidation() {
+        Category categoryB = category(21L, null, "Category B", "/");
+        Attribute newlyRequired = attribute(31L, "b_required", DataType.TEXT, true, false);
+        Product product = new Product("orphan-001", "Orphaned required", categoryB, ProductStatus.DRAFT);
+        setId(product, 202L);
+
+        ProductAttributeValue orphanedValue = new ProductAttributeValue(
+                202L, 31L, "Old value", null, null, null
+        );
+        setBooleanField(orphanedValue, "isOrphaned", true);
+
+        when(productRepository.findById(202L)).thenReturn(java.util.Optional.of(product));
+        when(valueRepository.findAllByProductId(202L)).thenReturn(List.of(orphanedValue));
+        when(attributeService.resolveEffectiveAttributesForCategory(categoryB))
+                .thenReturn(List.of(newlyRequired));
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.updateProduct(
+                        202L,
+                        new UpdateProductRequest(null, null, ProductStatus.ACTIVE, null)
+                )
+        );
+
+        assertTrue(error.getMessage().contains("b_required"));
+    }
+
+    @Test
+    void staleProductVersionThrowsOptimisticLockConflict() {
+        Category category = category(40L, null, "Optimistic category", "/");
+        Product product = new Product("lock-001", "Original name", category, ProductStatus.DRAFT);
+        setId(product, 203L);
+        product.setVersion(7L);
+
+        when(productRepository.findById(203L)).thenReturn(java.util.Optional.of(product));
+
+        OptimisticLockingFailureException error = assertThrows(
+                OptimisticLockingFailureException.class,
+                () -> productService.updateProduct(
+                        203L,
+                        new UpdateProductRequest("Changed name", null, null, 6L)
+                )
+        );
+
+        assertTrue(error.getMessage().contains("expected version"));
+    }
+
+    private static Category category(Long id, Category parent, String name, String path) {
+        Category category = new Category(parent, name, path, name);
+        setId(category, id);
+        return category;
+    }
+
+    private static Attribute attribute(Long id, String code, DataType type, boolean required, boolean multiValued) {
+        Attribute attribute = new Attribute(code, code, type, required, multiValued);
+        setId(attribute, id);
+        return attribute;
+    }
+
+    private static void setId(Object target, Long id) {
+        setField(target, "id", id);
+    }
+
+    private static void setBooleanField(Object target, String fieldName, Boolean value) {
+        setField(target, fieldName, value);
+    }
+
+    private static void setField(Object target, String fieldName, Object value) {
+        try {
+            Field field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+}
