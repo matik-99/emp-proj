@@ -17,6 +17,7 @@ export function CategoriesView({
 }: CategoriesViewProps) {
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
+  const [deletingCategoryId, setDeletingCategoryId] = useState<number | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -30,6 +31,21 @@ export function CategoriesView({
       await onCreated();
     } catch (err) {
       onError(err);
+    }
+  };
+
+  const deleteCategory = async (category: Category) => {
+    if (!window.confirm(`Delete category "${category.fullPath}"?`)) return;
+
+    setDeletingCategoryId(category.id);
+    try {
+      await api.deleteCategory(category.id);
+      notify('Category deleted!');
+      await onCreated();
+    } catch (err) {
+      onError(err);
+    } finally {
+      setDeletingCategoryId(null);
     }
   };
 
@@ -58,7 +74,7 @@ export function CategoriesView({
       <h2>Categories ({categories.length})</h2>
       <table border={1} cellPadding={8} style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr><th>ID</th><th>Name</th><th>Path</th><th>Full Path</th></tr>
+          <tr><th>ID</th><th>Name</th><th>Path</th><th>Full Path</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {categories.map((category) => (
@@ -67,6 +83,15 @@ export function CategoriesView({
               <td>{category.name}</td>
               <td><code>{category.path}</code></td>
               <td>{category.fullPath}</td>
+              <td>
+                <button
+                  type="button"
+                  onClick={() => void deleteCategory(category)}
+                  disabled={deletingCategoryId !== null}
+                >
+                  {deletingCategoryId === category.id ? 'Deleting…' : 'Delete'}
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
