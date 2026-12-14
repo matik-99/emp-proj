@@ -1,0 +1,239 @@
+package com.empproj.catalog.catalog_backend.product;
+
+import com.empproj.catalog.catalog_backend.attribute.Attribute;
+import com.empproj.catalog.catalog_backend.attribute.Attribute.DataType;
+import com.empproj.catalog.catalog_backend.attribute.AttributeService;
+import com.empproj.catalog.catalog_backend.attribute.DictionaryValueRepository;
+import com.empproj.catalog.catalog_backend.category.Category;
+import com.empproj.catalog.catalog_backend.category.CategoryService;
+import com.empproj.catalog.catalog_backend.product.Product.ProductStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional(readOnly = true)
+public class ProductService {
+
+    private final CategoryService categoryService;
+    private final ProductRepository productRepository;
+    private final ProductAttributeValueRepository productAttributeValueRepository;
+    private final AttributeService attributeService;
+    private final DictionaryValueRepository dictionaryValueRepository;
+
+    public ProductService(CategoryService categoryService, ProductRepository productRepository, ProductAttributeValueRepository productAttributeValueRepository, AttributeService attributeService, DictionaryValueRepository dictionaryValueRepository) {
+        this.categoryService = categoryService;
+        this.productRepository = productRepository;
+        this.productAttributeValueRepository = productAttributeValueRepository;
+        this.attributeService = attributeService;
+        this.dictionaryValueRepository = dictionaryValueRepository;
+    }
+
+    public record ProductAttributeValueResponse(
+            Long id,
+            Long attributeId,
+            String valueText,
+            BigDecimal valueNumber,
+            Boolean valueBoolean,
+            Long dictionaryValueId,
+            Boolean orphaned
+    ) {
+        static ProductAttributeValueResponse from(ProductAttributeValue productAttributeValue) {
+            return new ProductAttributeValueResponse(
+                    productAttributeValue.getId(),
+                    productAttributeValue.getAttributeId(),
+                    productAttributeValue.getValueText(),
+                    productAttributeValue.getValueNumber(),
+                    productAttributeValue.getValueBoolean(),
+                    productAttributeValue.getDictionaryValueId(),
+                    productAttributeValue.getOrphaned()
+            );
+        }
+    }
+
+    public record ProductResponse(
+            Long id,
+            String ean,
+            Long categoryId,
+            String categoryFullPath,
+            ProductStatus status,
+            Long version,
+            Instant updatedAt,
+            List<ProductAttributeValueResponse> attributes
+    ) {
+        static ProductResponse from(Product product, List<ProductAttributeValue> values) {
+            return new ProductResponse(
+                    product.getId(),
+                    product.getEan(),
+                    product.getCategory().getId(),
+                    product.getCategory().getFullPath(),
+                    product.getStatus(),
+                    product.getVersion(),
+                    product.getUpdatedAt(),
+                    values.stream().map(ProductAttributeValueResponse::from).toList()
+            );
+        }
+    }
+
+    public record AttributeValueInput(
+       Long attributeId,
+       String valueText,
+       BigDecimal valueNumber,
+       Boolean valueBoolean,
+       Long dictionaryValueId
+    ) {}
+
+    public record CreateProductRequest(
+            String ean,
+            String name,
+            Long categoryId,
+            ProductStatus status,
+            List<AttributeValueInput> attributes
+    ) {}
+
+    public Product getByIdOrThrow(Long productId) {
+        return productRepository.findById(productId).orElseThrow(
+                () -> new IllegalArgumentException("Product not found: " + productId)
+        );
+    }
+
+    public ProductResponse getById(Long productId) {
+        Product product = getByIdOrThrow(productId);
+        return ProductResponse.from(product, productAttributeValueRepository.findAllByProductId(product.getId()));
+    }
+
+    private List<ProductAttributeValue> validateAndBuildAttributeValues(
+            List<AttributeValueInput> inputs,
+            Category category,
+            Long productId,
+            boolean enforceRequired) {
+        List<Attribute> allowedAttributes = attributeService.resolveEffectiveAttributesForCategory(category);
+        Map<Long, Attribute> allowedAttrsById = allowedAttributes
+                .stream()
+                .collect(Collectors.toMap(Attribute::getId, Function.identity()));
+
+        Map<Long, Integer> countsByAttrId = inputs
+                .stream()
+                .collect(Collectors.toMap(AttributeValueInput::attributeId, i -> 1, Integer::sum));
+
+        Set<Long> providedAttrIds = new HashSet<>(countsByAttrId.keySet());
+
+        if (enforceRequired) {
+            for (Attribute attr : allowedAttributes) {
+                if (attr.isRequired() && !providedAttrIds.contains(attr.getId())) {
+                    throw new IllegalArgumentException("Missing required attribute: " + attr.getCode());
+                }
+            }
+        }
+
+        List<ProductAttributeValue> built = new ArrayList<>(inputs.size());
+        for (AttributeValueInput input : inputs) {
+            Attribute attr = allowedAttrsById.get(input.attributeId());
+            if (attr == null) {
+                throw new IllegalArgumentException(
+                        "Attribute " + input.attributeId() + " is not applicable to category " + category.getId()
+                );
+            }
+            if (!attr.isMultiValued() && countsByAttrId.getOrDefault(attr.getId(), 0) > 1) {
+                throw new IllegalArgumentException("Attribute is single-valued: " + attr.getCode());
+            }
+            built.add(validateSingleInput(productId, attr, input));
+        }
+        return built;
+    }
+
+    private ProductAttributeValue validateSingleInput(Long productId, Attribute attr, AttributeValueInput input) {
+        DataType type = attr.getDataType();
+        return switch (type) {
+            case TEXT -> {
+                if (input.valueText() == null || input.valueText().trim().isEmpty()) {
+                    throw new IllegalArgumentException("Text value required for attribute: " + attr.getCode());
+                }
+                yield new ProductAttributeValue(productId, attr.getId(), input.valueText().trim(), null, null, null);
+            }
+            case NUMBER -> {
+                if (input.valueNumber() == null) {
+                    throw new IllegalArgumentException("Number value required for attribute: " + attr.getCode());
+                }
+                yield new ProductAttributeValue(productId, attr.getId(), null, input.valueNumber(), null, null);
+            }
+            case BOOLEAN -> {
+                if (input.valueBoolean() == null) {
+                    throw new IllegalArgumentException("Boolean value required for attribute: " + attr.getCode());
+                }
+                yield new ProductAttributeValue(productId, attr.getId(), null, null, input.valueBoolean(), null);
+            }
+            case DICTIONARY -> {
+                if (input.dictionaryValueId() == null) {
+                    throw new IllegalArgumentException("Dictionary value ID required for attribute: " + attr.getCode());
+                }
+                boolean validDict = dictionaryValueRepository.findById(input.dictionaryValueId())
+                        .map(dv -> dv.getAttributeId().equals(attr.getId()))
+                        .orElse(false);
+                if (!validDict) {
+                    throw new IllegalArgumentException(
+                            "Dictionary value " + input.dictionaryValueId() + " does not belong to attribute " + attr.getCode()
+                    );
+                }
+                yield new ProductAttributeValue(productId, attr.getId(), null, null, null, input.dictionaryValueId());
+            }
+        };
+    }
+
+    public ProductResponse create(CreateProductRequest request) {
+        String ean = request.ean() == null ? "" : request.ean().trim();
+        if (ean.isEmpty()) {
+            throw new IllegalArgumentException("EAN cannot be blank");
+        }
+        if (ean.length() > 32) {
+            throw new IllegalArgumentException("EAN exceeds max length 32");
+        }
+        if (productRepository.existsByEan(ean)) {
+            throw new IllegalArgumentException("Product already exists with EAN: " + ean);
+        }
+
+        String name = request.name() == null ? "" : request.name().trim();
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Product name cannot be blank");
+        }
+
+        Category category = categoryService.getByIdOrThrow(request.categoryId());
+        ProductStatus status = request.status() != null ? request.status() : ProductStatus.DRAFT;
+        List<AttributeValueInput> inputs = request.attributes() != null ? request.attributes() : List.of();
+
+        List<ProductAttributeValue> resolvedAttributeValues = validateAndBuildAttributeValues(inputs,
+                category,
+                null,
+                status == ProductStatus.ACTIVE
+        );
+
+        Product savedProduct = productRepository.saveAndFlush(new Product(ean, name, category, status));
+
+        List<ProductAttributeValue> attributeValuesToSave = resolvedAttributeValues
+                .stream().map(
+                value -> new ProductAttributeValue(
+                        savedProduct.getId(),
+                        value.getAttributeId(),
+                        value.getValueText(),
+                        value.getValueNumber(),
+                        value.getValueBoolean(),
+                        value.getDictionaryValueId()
+                )
+        ).toList();
+
+        List<ProductAttributeValue> savedAttributeValues = productAttributeValueRepository.saveAll(attributeValuesToSave);
+        return ProductResponse.from(savedProduct, savedAttributeValues);
+    }
+}
