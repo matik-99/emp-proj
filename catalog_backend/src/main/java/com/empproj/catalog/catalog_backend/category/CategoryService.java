@@ -66,4 +66,10 @@ public class CategoryService {
 
         return CategoryResponse.from(saved);
     }
+
+    @Transactional
+    public void deleteCategory(Long categoryId) {
+        Category category = getByIdOrThrow(categoryId);
+        categoryRepository.delete(category);
+    }
 }

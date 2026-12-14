@@ -367,4 +367,11 @@ public class ProductService {
         Product savedProduct = productRepository.saveAndFlush(product);
         return ProductResponse.from(savedProduct, savedAttributeValues);
     }
+
+    @Transactional
+    public void deleteProduct(Long productId) {
+        Product product = getByIdOrThrow(productId);
+        productAttributeValueRepository.deleteAllByProductId(product.getId());
+        productRepository.delete(product);
+    }
 }

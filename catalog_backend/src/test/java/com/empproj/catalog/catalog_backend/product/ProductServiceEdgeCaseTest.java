@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.springframework.dao.OptimisticLockingFailureException;
 
@@ -281,6 +283,34 @@ class ProductServiceEdgeCaseTest {
         );
 
         assertTrue(error.getMessage().contains("expected version"));
+    }
+
+    @Test
+    void deleteProductRemovesAttributeValuesBeforeProduct() {
+        Category category = category(40L, null, "Delete category", "/");
+        Product product = new Product("delete-001", "Delete product", category, ProductStatus.DRAFT);
+        setId(product, 204L);
+
+        when(productRepository.findById(204L)).thenReturn(java.util.Optional.of(product));
+
+        productService.deleteProduct(204L);
+
+        verify(valueRepository).deleteAllByProductId(204L);
+        verify(productRepository).delete(product);
+    }
+
+    @Test
+    void deleteMissingProductDoesNotDeleteAttributeValuesOrProduct() {
+        when(productRepository.findById(205L)).thenReturn(java.util.Optional.empty());
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.deleteProduct(205L)
+        );
+
+        assertEquals("Product not found: 205", error.getMessage());
+        verify(valueRepository, never()).deleteAllByProductId(any(Long.class));
+        verify(productRepository, never()).delete(any(Product.class));
     }
 
     private static Category category(Long id, Category parent, String name, String path) {

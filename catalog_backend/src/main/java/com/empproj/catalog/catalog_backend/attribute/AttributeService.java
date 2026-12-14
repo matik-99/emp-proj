@@ -130,6 +130,12 @@ public class AttributeService {
 
     }
 
+    @Transactional
+    public void deleteAttribute(Long attributeId) {
+        Attribute attribute = getByIdOrThrow(attributeId);
+        attributeRepository.delete(attribute);
+    }
+
     public List<Attribute> resolveEffectiveAttributesForCategory(Category category) {
         List<Long> ancestorIds = category.getAncestorIds();
         if (ancestorIds.isEmpty()) {
