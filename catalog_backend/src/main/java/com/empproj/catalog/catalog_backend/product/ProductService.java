@@ -236,4 +236,27 @@ public class ProductService {
         List<ProductAttributeValue> savedAttributeValues = productAttributeValueRepository.saveAll(attributeValuesToSave);
         return ProductResponse.from(savedProduct, savedAttributeValues);
     }
+
+    public Page<ProductResponse> search(Long categoryId,
+                                                              ProductStatus status,
+                                                              String query,
+                                                              Pageable pageable) {
+        String pathPrefix = null;
+        if (categoryId != null) {
+            Category category = categoryService.getByIdOrThrow(categoryId);
+            pathPrefix = category.getPath() + "%";
+        }
+        String normalizedQuery = query != null ? query.trim() : "";
+        Page<Product> page = productRepository.searchProducts(pathPrefix, status, normalizedQuery, pageable);
+        List<Long> productIds = page.getContent().stream().map(Product::getId).toList();
+
+        Map<Long, List<ProductAttributeValue>> valuesByProductId = productIds.isEmpty() ? Collections.emptyMap()
+                : productAttributeValueRepository.findAllByProductIdIn(productIds)
+                .stream()
+                .collect(Collectors.groupingBy(ProductAttributeValue::getProductId));
+
+        return page.map(product -> ProductResponse.from(
+                product,
+                valuesByProductId.getOrDefault(product.getId(), List.of())));
+    }
 }
