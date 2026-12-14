@@ -61,7 +61,7 @@ public class CategoryService {
         );
 
         Category saved = categoryRepository.saveAndFlush(category);
-        String resolvedPath = parent == null ? "/" : parentPath + saved.getId() + "/";
+        String resolvedPath = (parent == null ? "/" : parent.getPath()) + saved.getId() + "/";
         saved.setPath(resolvedPath);
 
         return CategoryResponse.from(saved);

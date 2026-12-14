@@ -6,6 +6,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -24,8 +25,8 @@ class AttributeDictionaryControllerTest {
                 .andExpect(status().isOk());
 
         verify(service).updateDictionaryValue(
-                10L,
-                20L,
+                eq(10L),
+                eq(20L),
                 argThat((UpdateDictionaryValueRequest request) -> "Blue".equals(request.value()))
         );
     }

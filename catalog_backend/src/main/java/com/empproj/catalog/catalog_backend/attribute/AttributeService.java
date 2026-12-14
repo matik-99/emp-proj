@@ -9,6 +9,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -98,7 +100,7 @@ public class AttributeService {
     public void assignAttributeToCategory(Long categoryId, Long attributeId) {
         categoryService.getByIdOrThrow(categoryId);
         getByIdOrThrow(attributeId);
-        categoryAttributeRepository.assignAttributeToCategory(attributeId, categoryId);
+        categoryAttributeRepository.assignAttributeToCategory(categoryId, attributeId);
     }
 
     @Transactional

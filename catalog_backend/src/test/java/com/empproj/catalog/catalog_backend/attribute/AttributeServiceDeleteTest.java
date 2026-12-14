@@ -29,6 +29,23 @@ class AttributeServiceDeleteTest {
     private DictionaryValueRepository dictionaryValueRepository;
 
     @Test
+    void assignAttributeToCategoryUsesCategoryIdThenAttributeId() {
+        when(categoryService.getByIdOrThrow(20L)).thenReturn(
+                new com.empproj.catalog.catalog_backend.category.Category(null, "Electronics", "/", "Electronics")
+        );
+        Attribute attribute = new Attribute("color", "Color", Attribute.DataType.DICTIONARY, false, false);
+        setId(attribute, 10L);
+        when(attributeRepository.findById(10L)).thenReturn(Optional.of(attribute));
+        AttributeService service = new AttributeService(
+                attributeRepository, categoryService, categoryAttributeRepository, dictionaryValueRepository
+        );
+
+        service.assignAttributeToCategory(20L, 10L);
+
+        verify(categoryAttributeRepository).assignAttributeToCategory(20L, 10L);
+    }
+
+    @Test
     void deleteAttributeDeletesFoundAttribute() {
         Attribute attribute = new Attribute("color", "Color", Attribute.DataType.DICTIONARY, false, false);
         setId(attribute, 10L);

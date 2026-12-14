@@ -16,6 +16,26 @@ import static org.mockito.Mockito.when;
 class CategoryServiceDeleteTest {
 
     @Test
+    void createChildCategoryUsesParentPathWhenResolvingPath() {
+        CategoryRepository repository = mock(CategoryRepository.class);
+        Category parent = new Category(null, "Electronics", "/", "Electronics");
+        setId(parent, 1L);
+        parent.setPath("/1/");
+        when(repository.findById(1L)).thenReturn(Optional.of(parent));
+        when(repository.saveAndFlush(any(Category.class))).thenAnswer(invocation -> {
+            Category category = invocation.getArgument(0);
+            setId(category, 2L);
+            return category;
+        });
+        CategoryService service = new CategoryService(repository);
+
+        CategoryService.CategoryResponse response =
+                service.create(new CategoryService.CreateCategoryRequest("Phones", 1L));
+
+        assertEquals("/1/2/", response.path());
+    }
+
+    @Test
     void deleteCategoryDeletesFoundCategory() {
         CategoryRepository repository = mock(CategoryRepository.class);
         Category category = new Category(null, "Electronics", "/", "Electronics");
