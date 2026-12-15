@@ -1,4 +1,7 @@
+import { useEffect, useMemo, useState } from 'react';
+import { api } from '../../api';
 import type {
+  Attribute,
   Page,
   Product,
   ProductSort,
@@ -41,7 +44,36 @@ export function ProductsTable({
   notify: (message: string) => void;
   onError: (error: unknown) => void;
 }) {
-  const products = productsPage.content ?? [];
+  const products = useMemo(() => productsPage.content ?? [], [productsPage.content]);
+  const categoryIds = useMemo(
+    () => [...new Set(products.map((product) => product.categoryId))],
+    [products],
+  );
+  const [requiredAttributesByCategory, setRequiredAttributesByCategory] = useState<
+    Record<number, Attribute[] | null>
+  >({});
+
+  useEffect(() => {
+    let active = true;
+
+    void Promise.all(
+      categoryIds.map(async (categoryId) => {
+        try {
+          const attributes = await api.getCategoryEffectiveAttributes(String(categoryId));
+          return [categoryId, attributes.filter((attribute) => attribute.required)] as const;
+        } catch (error) {
+          if (active) onError(error);
+          return [categoryId, null] as const;
+        }
+      }),
+    ).then((entries) => {
+      if (active) setRequiredAttributesByCategory(Object.fromEntries(entries));
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [categoryIds, onError]);
 
   return (
     <section className="products-section">
@@ -65,7 +97,7 @@ export function ProductsTable({
           <tbody className="products-tbody">
             {products.length === 0 ? (
               <tr>
-                <td colSpan={8} className="products-empty-cell">
+                <td colSpan={9} className="products-empty-cell">
                   No products found.
                 </td>
               </tr>
@@ -75,6 +107,7 @@ export function ProductsTable({
                   key={product.id}
                   product={product}
                   categories={categories}
+                  requiredAttributes={requiredAttributesByCategory[product.categoryId]}
                   onRefresh={onRefresh}
                   notify={notify}
                   onError={onError}

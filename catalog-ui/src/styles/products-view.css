@@ -280,6 +280,12 @@
     color: var(--color-zinc-400);
   }
 
+  .products-td-completeness {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    color: var(--color-zinc-300);
+  }
+
   .products-empty-cell {
     padding: 2.5rem 1rem;
     text-align: center;

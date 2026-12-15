@@ -58,6 +58,9 @@ export function ProductsTableHeader({
           Attributes
         </th>
         <th scope="col" className="products-th">
+          Completeness
+        </th>
+        <th scope="col" className="products-th">
           Actions
         </th>
       </tr>

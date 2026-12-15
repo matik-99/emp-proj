@@ -1,17 +1,31 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../../api';
-import type { Category, Product, ProductAttributeEntry } from '../../types';
+import type { Attribute, Category, Product, ProductAttributeEntry } from '../../types';
 import { ProductAttributeCell } from './product-attributes/ProductAttributeCell';
+import { getRequiredAttributeCompleteness } from './product-attributes/productAttributeHelpers';
+
+function formatCompleteness(
+  requiredAttributes: Attribute[] | null | undefined,
+  attributes: ProductAttributeEntry[],
+): string {
+  if (requiredAttributes === undefined) return '…';
+  if (requiredAttributes === null) return 'Unavailable';
+
+  const { filled, total } = getRequiredAttributeCompleteness(requiredAttributes, attributes);
+  return total === 0 ? '—' : `${filled}/${total}`;
+}
 
 export function ProductTableRow({
   product,
   categories,
+  requiredAttributes,
   onRefresh,
   notify,
   onError,
 }: {
   product: Product;
   categories: Category[];
+  requiredAttributes: Attribute[] | null | undefined;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -46,21 +60,8 @@ export function ProductTableRow({
       .getCategoryEffectiveAttributes(categoryId)
       .then((effectiveAttributes) => {
         if (!active) return;
-        const missing = effectiveAttributes.some((attribute) => {
-          if (!attribute.required) return false;
-          const existing = attributes.find((item) => item.attributeName === attribute.name);
-          return (
-            !existing ||
-            existing.orphaned ||
-            (attribute.dataType === 'TEXT' &&
-              (!existing.valueText || existing.valueText.trim() === '')) ||
-            (attribute.dataType === 'NUMBER' && existing.valueNumber == null) ||
-            (attribute.dataType === 'BOOLEAN' && existing.valueBoolean == null) ||
-            (attribute.dataType === 'DICTIONARY' &&
-              (!existing.dictionaryValue || existing.dictionaryValue.trim() === ''))
-          );
-        });
-        setMissingRequiredAttributes(missing);
+        const { filled, total } = getRequiredAttributeCompleteness(effectiveAttributes, attributes);
+        setMissingRequiredAttributes(filled < total);
       })
       .catch((err: unknown) => onError(err));
 
@@ -190,6 +191,14 @@ export function ProductTableRow({
           notify={notify}
           onError={onError}
         />
+      </td>
+      <td className="products-td products-td-completeness">
+        <span
+          aria-label={requiredAttributes === undefined ? 'Loading completeness' : undefined}
+          title={requiredAttributes === null ? 'Could not load required attributes' : undefined}
+        >
+          {formatCompleteness(requiredAttributes, attributes)}
+        </span>
       </td>
       <td className="products-td">
         {editing ? (
