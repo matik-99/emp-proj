@@ -38,10 +38,18 @@ export interface Product {
   id: number;
   ean: string;
   name: string;
+  categoryId: number;
   categoryFullPath: string;
   status: string;
   version: number;
   attributes: unknown;
+}
+
+export interface ProductUpdateInput {
+  name?: string;
+  categoryId?: number;
+  status?: string;
+  version?: number;
 }
 
 export interface ProductAttributeEntry {

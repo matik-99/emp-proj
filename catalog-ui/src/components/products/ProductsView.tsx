@@ -29,7 +29,13 @@ export function ProductsView({
         onError={onError}
       />
 
-      <ProductsTable productsPage={productsPage} />
+      <ProductsTable
+        productsPage={productsPage}
+        categories={categories}
+        onRefresh={onRefresh}
+        notify={notify}
+        onError={onError}
+      />
     </div>
   );
 }

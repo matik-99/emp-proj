@@ -6,6 +6,7 @@ import type {
   Product,
   ProductAttributeInput,
   ProductCreateInput,
+  ProductUpdateInput,
 } from './types';
 
 const BASE_URL = 'http://localhost:8080/api';
@@ -84,7 +85,7 @@ export const api = {
   getProduct: (productId: number) => request<Product>(`/products/${productId}`),
   createProduct: (body: ProductCreateInput) =>
     request<Product>('/products', { method: 'POST', body: JSON.stringify(body) }),
-  updateProduct: (productId: number, body: Partial<ProductCreateInput>) =>
+  updateProduct: (productId: number, body: ProductUpdateInput) =>
     request<Product>(`/products/${productId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   updateProductAttributes: (productId: number, attributes: ProductAttributeInput[]) =>
     request<null>(`/products/${productId}/atributes`, {
