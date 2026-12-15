@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api';
-import { DictionaryValuesView } from './DictionaryValuesView';
 import type { Attribute, Category } from '../types';
 
 export function AttributesView({
@@ -80,8 +79,6 @@ export function AttributesView({
           <button type="submit">Assign</button>
         </form>
       </div>
-
-      <DictionaryValuesView attributes={attributes} notify={notify} onError={onError} />
 
       <div>
         <h2>All Attributes ({attributes.length})</h2>

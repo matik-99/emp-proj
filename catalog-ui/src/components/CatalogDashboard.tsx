@@ -3,9 +3,10 @@ import { api } from '../api';
 import type { Attribute, Category, Page, Product } from '../types';
 import { AttributesView } from './AttributesView';
 import { CategoriesView } from './categories/CategoriesView';
+import { DictionaryValuesView } from './DictionaryValuesView';
 import { ProductsView } from './products/ProductsView';
 
-type Tab = 'categories' | 'attributes' | 'products';
+type Tab = 'categories' | 'attributes' | 'dictionary' | 'products';
 
 function fetchCatalogData() {
   return Promise.all([
@@ -64,7 +65,7 @@ export default function CatalogDashboard() {
     };
   }, [handleError, setCatalogData]);
 
-  const tabs: Tab[] = ['categories', 'attributes', 'products'];
+  const tabs: Tab[] = ['categories', 'attributes', 'dictionary', 'products'];
 
   return (
     <div style={{ maxWidth: 960, margin: '24px auto', fontFamily: 'sans-serif', padding: '0 16px' }}>
@@ -119,6 +120,9 @@ export default function CatalogDashboard() {
           notify={notify}
           onError={handleError}
         />
+      )}
+      {tab === 'dictionary' && (
+        <DictionaryValuesView attributes={attributes} notify={notify} onError={handleError} />
       )}
       {tab === 'products' && (
         <ProductsView
