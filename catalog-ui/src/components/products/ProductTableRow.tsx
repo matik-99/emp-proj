@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../api';
 import type { Category, Product, ProductAttributeEntry } from '../../types';
 import { ProductAttributeCell } from './ProductAttributeCell';
@@ -22,7 +22,38 @@ export function ProductTableRow({
   const [status, setStatus] = useState(product.status);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [missingRequiredAttributes, setMissingRequiredAttributes] = useState(false);
   const attributes = (product.attributes ?? []) as ProductAttributeEntry[];
+
+  useEffect(() => {
+    if (!editing) return;
+
+    let active = true;
+    void api.getCategoryEffectiveAttributes(categoryId)
+      .then((effectiveAttributes) => {
+        if (!active) return;
+        const missing = effectiveAttributes.some((attribute) => {
+          if (!attribute.required) return false;
+          const existing = attributes.find(
+            (item) => item.attributeName === attribute.name,
+          );
+          return !existing
+            || existing.orphaned
+            || (attribute.dataType === 'TEXT'
+              && (!existing.valueText || existing.valueText.trim() === ''))
+            || (attribute.dataType === 'NUMBER' && existing.valueNumber == null)
+            || (attribute.dataType === 'BOOLEAN' && existing.valueBoolean == null)
+            || (attribute.dataType === 'DICTIONARY'
+              && (!existing.dictionaryValue || existing.dictionaryValue.trim() === ''));
+        });
+        setMissingRequiredAttributes(missing);
+      })
+      .catch((err: unknown) => onError(err));
+
+    return () => {
+      active = false;
+    };
+  }, [editing, categoryId, attributes, onError]);
 
   const startEditing = () => {
     setName(product.name);
@@ -35,13 +66,20 @@ export function ProductTableRow({
     event.preventDefault();
     setSaving(true);
     try {
+      const effectiveStatus = status === 'ACTIVE' && missingRequiredAttributes
+        ? 'DRAFT'
+        : status;
       await api.updateProduct(product.id, {
         name,
         categoryId: Number(categoryId),
-        status,
+        status: effectiveStatus,
         version: product.version,
       });
-      notify('Product updated!');
+      notify(
+        effectiveStatus !== status
+          ? 'Product saved as DRAFT because required attributes are missing!'
+          : 'Product updated!',
+      );
       setEditing(false);
       await onRefresh();
     } catch (err) {
@@ -108,11 +146,16 @@ export function ProductTableRow({
             className="products-edit-select"
             aria-label="Product status"
             value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            disabled={saving}
+            onChange={(event) => {
+              if (event.target.value === 'ACTIVE' && missingRequiredAttributes) return;
+              setStatus(event.target.value);
+            }}
+            disabled={saving || missingRequiredAttributes}
           >
             <option value="DRAFT">DRAFT</option>
-            <option value="ACTIVE">ACTIVE</option>
+            <option value="ACTIVE" disabled={missingRequiredAttributes}>
+              ACTIVE{missingRequiredAttributes ? ' (missing required attributes)' : ''}
+            </option>
           </select>
         ) : (
           <span className="products-status-badge">{product.status}</span>
@@ -121,7 +164,15 @@ export function ProductTableRow({
       <td className="products-td-version">{product.version}</td>
       <td className="products-td">
         <ProductAttributeCell
+          productId={product.id}
+          categoryId={product.categoryId}
+          status={product.status}
+          version={product.version}
           attributes={attributes}
+          onMissingRequiredAttributesChange={setMissingRequiredAttributes}
+          onRefresh={onRefresh}
+          notify={notify}
+          onError={onError}
         />
       </td>
       <td className="products-td">
@@ -132,7 +183,11 @@ export function ProductTableRow({
               className="products-action-button products-action-edit"
               disabled={saving}
             >
-              {saving ? 'Saving…' : 'Save'}
+              {saving
+                ? 'Saving…'
+                : missingRequiredAttributes
+                  ? 'Save as Draft'
+                  : 'Save'}
             </button>
             <button
               type="button"

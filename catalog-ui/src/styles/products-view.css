@@ -289,4 +289,60 @@
     padding: 0.375rem 0.5rem;
     color: var(--color-white);
   }
+
+  .products-attr-edit {
+    display: flex;
+    min-width: 18rem;
+    max-width: 26rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .products-attr-edit-row {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1.25fr) auto;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-zinc-800);
+    background-color: var(--color-zinc-950);
+    padding: 0.5rem;
+  }
+
+  .products-attr-edit-row label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-indigo-300);
+  }
+
+  .products-attr-edit-row input,
+  .products-attr-edit-row select {
+    width: 100%;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-zinc-700);
+    background-color: var(--color-zinc-900);
+    padding: 0.375rem 0.5rem;
+    color: var(--color-white);
+  }
+
+  .products-attr-missing-required {
+    border-color: color-mix(in oklab, var(--color-red-400) 65%, transparent);
+    background-color: color-mix(in oklab, var(--color-red-500) 8%, var(--color-zinc-950));
+  }
+
+  .products-attr-missing-required label {
+    color: var(--color-red-300);
+  }
+
+  .products-attr-required-missing {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  .products-attr-missing-required input,
+  .products-attr-missing-required select {
+    border-color: color-mix(in oklab, var(--color-red-400) 75%, transparent);
+  }
 }

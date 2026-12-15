@@ -88,7 +88,7 @@ export const api = {
   updateProduct: (productId: number, body: ProductUpdateInput) =>
     request<Product>(`/products/${productId}`, { method: 'PATCH', body: JSON.stringify(body) }),
   updateProductAttributes: (productId: number, attributes: ProductAttributeInput[]) =>
-    request<null>(`/products/${productId}/atributes`, {
+    request<Product>(`/products/${productId}/atributes`, {
       method: 'PUT',
       body: JSON.stringify(attributes),
     }),
