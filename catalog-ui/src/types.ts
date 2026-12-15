@@ -30,6 +30,14 @@ export interface Page<T> {
   totalPages?: number;
 }
 
+export type ProductSortField = 'name' | 'updatedAt';
+export type ProductSortDirection = 'asc' | 'desc';
+
+export interface ProductSort {
+  field: ProductSortField;
+  direction: ProductSortDirection;
+}
+
 export interface ProductAttributeInput {
   attributeId: number;
   valueText: string | null;

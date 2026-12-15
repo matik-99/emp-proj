@@ -1,7 +1,8 @@
-import type { Page, Product } from '../../types';
+import type { Page, Product, ProductSort, ProductSortField } from '../../types';
 import type { Category } from '../../types';
 import { ProductSearchBar } from './ProductSearchBar';
 import { ProductsPagination } from './ProductsPagination';
+import { ProductsTableHeader } from './ProductsTableHeader';
 import { ProductTableRow } from './ProductTableRow';
 
 export function ProductsTable({
@@ -9,6 +10,8 @@ export function ProductsTable({
   categories,
   onSearch,
   onPageChange,
+  sort,
+  onSortChange,
   onRefresh,
   notify,
   onError,
@@ -17,6 +20,8 @@ export function ProductsTable({
   categories: Category[];
   onSearch: (query: string) => Promise<void>;
   onPageChange: (page: number) => Promise<void>;
+  sort: ProductSort;
+  onSortChange: (field: ProductSortField) => void;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -32,34 +37,7 @@ export function ProductsTable({
 
       <div className="products-table-wrapper">
         <table className="products-table">
-          <thead className="products-thead">
-            <tr>
-              <th scope="col" className="products-th">
-                ID
-              </th>
-              <th scope="col" className="products-th">
-                EAN
-              </th>
-              <th scope="col" className="products-th">
-                Name
-              </th>
-              <th scope="col" className="products-th">
-                Category
-              </th>
-              <th scope="col" className="products-th">
-                Status
-              </th>
-              <th scope="col" className="products-th">
-                Last updated
-              </th>
-              <th scope="col" className="products-th">
-                Attributes
-              </th>
-              <th scope="col" className="products-th">
-                Actions
-              </th>
-            </tr>
-          </thead>
+          <ProductsTableHeader sort={sort} onSortChange={onSortChange} />
           <tbody className="products-tbody">
             {products.length === 0 ? (
               <tr>

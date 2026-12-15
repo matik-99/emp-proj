@@ -6,6 +6,7 @@ import type {
   Product,
   ProductAttributeInput,
   ProductCreateInput,
+  ProductSort,
   ProductUpdateInput,
 } from './types';
 
@@ -76,12 +77,14 @@ export const api = {
     q,
     page,
     size,
+    sort,
   }: {
     categoryId?: number;
     status?: string;
     q?: string;
     page?: number;
     size?: number;
+    sort?: ProductSort;
   } = {}) => {
     const params = new URLSearchParams();
     if (categoryId != null) params.set('categoryId', String(categoryId));
@@ -89,6 +92,7 @@ export const api = {
     if (q) params.set('query', q);
     if (page != null) params.set('page', String(page));
     if (size != null) params.set('size', String(size));
+    if (sort) params.set('sort', `${sort.field},${sort.direction}`);
     const query = params.toString();
     return request<Page<Product>>(`/products${query ? `?${query}` : ''}`);
   },

@@ -144,6 +144,29 @@
     white-space: nowrap;
   }
 
+  .products-sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+  }
+
+  .products-sort-button:hover {
+    color: var(--color-white);
+  }
+
+  .products-sort-button:focus-visible {
+    outline: 2px solid var(--color-indigo-400);
+    outline-offset: 3px;
+  }
+
   .products-tbody {
     color: var(--color-zinc-200);
   }

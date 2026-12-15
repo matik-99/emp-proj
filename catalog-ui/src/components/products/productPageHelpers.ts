@@ -1,12 +1,22 @@
 import { api } from '../../api';
+import type { ProductSort } from '../../types';
 
 export const PRODUCTS_PAGE_SIZE = 25;
+export const DEFAULT_PRODUCT_SORT: ProductSort = {
+  field: 'updatedAt',
+  direction: 'desc',
+};
 
-export async function fetchProductsPage(productQuery: string, page: number) {
+export async function fetchProductsPage(
+  productQuery: string,
+  page: number,
+  sort: ProductSort = DEFAULT_PRODUCT_SORT,
+) {
   const productsPage = await api.getProducts({
     q: productQuery,
     page,
     size: PRODUCTS_PAGE_SIZE,
+    sort,
   });
   const totalPages =
     productsPage.totalPages ?? Math.ceil(productsPage.totalElements / PRODUCTS_PAGE_SIZE);
@@ -16,6 +26,7 @@ export async function fetchProductsPage(productQuery: string, page: number) {
       q: productQuery,
       page: Math.max(totalPages - 1, 0),
       size: PRODUCTS_PAGE_SIZE,
+      sort,
     });
   }
   return productsPage;
