@@ -13,7 +13,13 @@ export async function fetchProductsPage(
   sort: ProductSort = DEFAULT_PRODUCT_SORT,
   status?: ProductStatus,
   categoryId?: number,
+  attributeId?: number,
+  dictionaryValueId?: number,
 ) {
+  const dictionaryFilter =
+    attributeId != null && dictionaryValueId != null
+      ? { attributeId, dictionaryValueId }
+      : {};
   const productsPage = await api.getProducts({
     q: productQuery,
     page,
@@ -21,6 +27,7 @@ export async function fetchProductsPage(
     sort,
     status,
     categoryId,
+    ...dictionaryFilter,
   });
   const totalPages =
     productsPage.totalPages ?? Math.ceil(productsPage.totalElements / PRODUCTS_PAGE_SIZE);
@@ -33,6 +40,7 @@ export async function fetchProductsPage(
       sort,
       status,
       categoryId,
+      ...dictionaryFilter,
     });
   }
   return productsPage;

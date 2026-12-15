@@ -26,6 +26,10 @@ export function ProductsTable({
   onStatusChange,
   categoryIdFilter,
   onCategoryChange,
+  dictionaryAttributeIdFilter,
+  onDictionaryAttributeChange,
+  dictionaryValueIdFilter,
+  onDictionaryValueChange,
   onRefresh,
   notify,
   onError,
@@ -40,6 +44,10 @@ export function ProductsTable({
   onStatusChange: (status: ProductStatusFilter) => void;
   categoryIdFilter: number | undefined;
   onCategoryChange: (categoryId: number | undefined) => void;
+  dictionaryAttributeIdFilter: number | undefined;
+  onDictionaryAttributeChange: (attributeId: number | undefined) => void;
+  dictionaryValueIdFilter: number | undefined;
+  onDictionaryValueChange: (dictionaryValueId: number | undefined) => void;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -81,13 +89,20 @@ export function ProductsTable({
         <h2 className="products-title">Products ({productsPage.totalElements})</h2>
         <div className="products-controls">
           <ProductSearchBar onSearch={onSearch} />
-          <ProductsFilters
-            categories={categories}
-            categoryIdFilter={categoryIdFilter}
-            onCategoryChange={onCategoryChange}
-            statusFilter={statusFilter}
-            onStatusChange={onStatusChange}
-          />
+          <div className="products-filters-row">
+            <ProductsFilters
+              categories={categories}
+              categoryIdFilter={categoryIdFilter}
+              onCategoryChange={onCategoryChange}
+              dictionaryAttributeIdFilter={dictionaryAttributeIdFilter}
+              onDictionaryAttributeChange={onDictionaryAttributeChange}
+              dictionaryValueIdFilter={dictionaryValueIdFilter}
+              onDictionaryValueChange={onDictionaryValueChange}
+              statusFilter={statusFilter}
+              onStatusChange={onStatusChange}
+              onError={onError}
+            />
+          </div>
         </div>
       </div>
 

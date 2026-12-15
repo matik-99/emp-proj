@@ -75,6 +75,8 @@ export const api = {
   getProducts: ({
     categoryId,
     status,
+    attributeId,
+    dictionaryValueId,
     q,
     page,
     size,
@@ -82,6 +84,8 @@ export const api = {
   }: {
     categoryId?: number;
     status?: ProductStatus;
+    attributeId?: number;
+    dictionaryValueId?: number;
     q?: string;
     page?: number;
     size?: number;
@@ -90,6 +94,10 @@ export const api = {
     const params = new URLSearchParams();
     if (categoryId != null) params.set('categoryId', String(categoryId));
     if (status) params.set('status', status);
+    if (attributeId != null) params.set('attributeId', String(attributeId));
+    if (dictionaryValueId != null) {
+      params.set('dictionaryValueId', String(dictionaryValueId));
+    }
     if (q) params.set('query', q);
     if (page != null) params.set('page', String(page));
     if (size != null) params.set('size', String(size));

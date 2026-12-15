@@ -41,6 +41,10 @@ export function ProductsView({
   const [sort, setSort] = useState<ProductSort>(DEFAULT_PRODUCT_SORT);
   const [statusFilter, setStatusFilter] = useState<ProductStatusFilter>('');
   const [categoryIdFilter, setCategoryIdFilter] = useState<number | undefined>();
+  const [dictionaryAttributeIdFilter, setDictionaryAttributeIdFilter] = useState<
+    number | undefined
+  >();
+  const [dictionaryValueIdFilter, setDictionaryValueIdFilter] = useState<number | undefined>();
   const [searchVersion, setSearchVersion] = useState(0);
 
   useEffect(() => {
@@ -51,6 +55,8 @@ export function ProductsView({
       sort,
       statusFilter || undefined,
       categoryIdFilter,
+      dictionaryAttributeIdFilter,
+      dictionaryValueIdFilter,
     )
       .then((page) => {
         if (!active) return;
@@ -67,6 +73,8 @@ export function ProductsView({
     };
   }, [
     categoryIdFilter,
+    dictionaryAttributeIdFilter,
+    dictionaryValueIdFilter,
     onError,
     pageNumber,
     productQuery,
@@ -108,6 +116,17 @@ export function ProductsView({
     setPageNumber(0);
   }, []);
 
+  const changeDictionaryAttribute = useCallback((attributeId: number | undefined) => {
+    setDictionaryAttributeIdFilter(attributeId);
+    setDictionaryValueIdFilter(undefined);
+    setPageNumber(0);
+  }, []);
+
+  const changeDictionaryValue = useCallback((dictionaryValueId: number | undefined) => {
+    setDictionaryValueIdFilter(dictionaryValueId);
+    setPageNumber(0);
+  }, []);
+
   const refreshProducts = useCallback(async () => {
     try {
       const page = await fetchProductsPage(
@@ -116,6 +135,8 @@ export function ProductsView({
         sort,
         statusFilter || undefined,
         categoryIdFilter,
+        dictionaryAttributeIdFilter,
+        dictionaryValueIdFilter,
       );
       setProductsPage(page);
       if (page.number !== pageNumber) {
@@ -124,7 +145,16 @@ export function ProductsView({
     } catch (error) {
       onError(error);
     }
-  }, [categoryIdFilter, onError, pageNumber, productQuery, sort, statusFilter]);
+  }, [
+    categoryIdFilter,
+    dictionaryAttributeIdFilter,
+    dictionaryValueIdFilter,
+    onError,
+    pageNumber,
+    productQuery,
+    sort,
+    statusFilter,
+  ]);
 
   if (!visible) return null;
 
@@ -148,6 +178,10 @@ export function ProductsView({
         onStatusChange={changeProductStatus}
         categoryIdFilter={categoryIdFilter}
         onCategoryChange={changeProductCategory}
+        dictionaryAttributeIdFilter={dictionaryAttributeIdFilter}
+        onDictionaryAttributeChange={changeDictionaryAttribute}
+        dictionaryValueIdFilter={dictionaryValueIdFilter}
+        onDictionaryValueChange={changeDictionaryValue}
         onRefresh={refreshProducts}
         notify={notify}
         onError={onError}
