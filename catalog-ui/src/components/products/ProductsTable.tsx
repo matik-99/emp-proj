@@ -10,7 +10,7 @@ import type {
 } from '../../types';
 import type { Category } from '../../types';
 import { ProductSearchBar } from './product-controls/ProductSearchBar';
-import { ProductsFilters } from './product-controls/ProductsFilters';
+import { ProductsFilters } from './product-controls/filters/ProductsFilters';
 import { ProductsPagination } from './product-controls/ProductsPagination';
 import { ProductsTableHeader } from './ProductsTableHeader';
 import { ProductTableRow } from './ProductTableRow';
