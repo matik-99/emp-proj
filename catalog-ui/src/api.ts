@@ -87,11 +87,25 @@ export const api = {
       `/attributes/${attributeId}/dictionary/${dictionaryValueId}`,
       { method: 'DELETE' },
     ),
-  getProducts: ({ categoryId, status, q }: { categoryId?: number; status?: string; q?: string } = {}) => {
+  getProducts: ({
+    categoryId,
+    status,
+    q,
+    page,
+    size,
+  }: {
+    categoryId?: number;
+    status?: string;
+    q?: string;
+    page?: number;
+    size?: number;
+  } = {}) => {
     const params = new URLSearchParams();
     if (categoryId != null) params.set('categoryId', String(categoryId));
     if (status) params.set('status', status);
     if (q) params.set('query', q);
+    if (page != null) params.set('page', String(page));
+    if (size != null) params.set('size', String(size));
     const query = params.toString();
     return request<Page<Product>>(`/products${query ? `?${query}` : ''}`);
   },

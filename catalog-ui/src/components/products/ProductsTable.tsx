@@ -1,12 +1,14 @@
 import type { Page, Product } from '../../types';
 import type { Category } from '../../types';
 import { ProductSearchBar } from './ProductSearchBar';
+import { ProductsPagination } from './ProductsPagination';
 import { ProductTableRow } from './ProductTableRow';
 
 export function ProductsTable({
   productsPage,
   categories,
   onSearch,
+  onPageChange,
   onRefresh,
   notify,
   onError,
@@ -14,6 +16,7 @@ export function ProductsTable({
   productsPage: Page<Product>;
   categories: Category[];
   onSearch: (query: string) => Promise<void>;
+  onPageChange: (page: number) => Promise<void>;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -65,6 +68,10 @@ export function ProductsTable({
           </tbody>
         </table>
       </div>
+      <ProductsPagination
+        productsPage={productsPage}
+        onPageChange={onPageChange}
+      />
     </section>
   );
 }

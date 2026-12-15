@@ -25,6 +25,9 @@ export interface DictionaryValue {
 export interface Page<T> {
   content?: T[] | null;
   totalElements: number;
+  number?: number;
+  size?: number;
+  totalPages?: number;
 }
 
 export interface ProductAttributeInput {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import type { Attribute, Category, Page, Product } from '../types';
+import type { Attribute, Category } from '../types';
 import { AttributesView } from './attributes/AttributesView';
 import { CategoriesView } from './categories/CategoriesView';
 import { DictionaryValuesView } from './dictionary-values/DictionaryValuesView';
@@ -8,11 +8,10 @@ import { ProductsView } from './products/ProductsView';
 
 type Tab = 'categories' | 'attributes' | 'dictionary' | 'products';
 
-function fetchCatalogData(productQuery = '') {
+function fetchCatalogData() {
   return Promise.all([
     api.getCategories(),
     api.getAttributes(),
-    api.getProducts({ q: productQuery }),
   ]);
 }
 
@@ -20,11 +19,7 @@ export default function CatalogDashboard() {
   const [tab, setTab] = useState<Tab>('categories');
   const [categories, setCategories] = useState<Category[]>([]);
   const [attributes, setAttributes] = useState<Attribute[]>([]);
-  const [productsPage, setProductsPage] = useState<Page<Product>>({
-    content: [],
-    totalElements: 0,
-  });
-  const [productQuery, setProductQuery] = useState('');
+  const [productsRefreshToken, setProductsRefreshToken] = useState(0);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -38,29 +33,19 @@ export default function CatalogDashboard() {
     setError(err instanceof Error ? err.message : String(err));
   }, []);
 
-  const setCatalogData = useCallback(([cats, attrs, prods]: [Category[], Attribute[], Page<Product>]) => {
+  const setCatalogData = useCallback(([cats, attrs]: [Category[], Attribute[]]) => {
     setCategories(cats);
     setAttributes(attrs);
-    setProductsPage(prods);
   }, []);
 
-  const loadAll = useCallback(async () => {
+  const refreshCatalogData = useCallback(async () => {
     try {
-      setCatalogData(await fetchCatalogData(productQuery));
+      setCatalogData(await fetchCatalogData());
+      setProductsRefreshToken((token) => token + 1);
     } catch (err) {
       handleError(err);
     }
-  }, [handleError, productQuery, setCatalogData]);
-
-  const searchProducts = useCallback(async (query: string) => {
-    const normalizedQuery = query.trim();
-    setProductQuery(normalizedQuery);
-    try {
-      setProductsPage(await api.getProducts({ q: normalizedQuery }));
-    } catch (err) {
-      handleError(err);
-    }
-  }, [handleError]);
+  }, [handleError, setCatalogData]);
 
   useEffect(() => {
     let active = true;
@@ -104,7 +89,7 @@ export default function CatalogDashboard() {
             {item.toUpperCase()}
           </button>
         ))}
-        <button onClick={() => void loadAll()} style={{ marginLeft: 'auto', padding: '8px 12px' }}>
+        <button onClick={() => void refreshCatalogData()} style={{ marginLeft: 'auto', padding: '8px 12px' }}>
           Refresh Data
         </button>
       </div>
@@ -121,13 +106,13 @@ export default function CatalogDashboard() {
       )}
 
       {tab === 'categories' && (
-        <CategoriesView categories={categories} onCreated={loadAll} notify={notify} onError={handleError} />
+        <CategoriesView categories={categories} onCreated={refreshCatalogData} notify={notify} onError={handleError} />
       )}
       {tab === 'attributes' && (
         <AttributesView
           categories={categories}
           attributes={attributes}
-          onCreated={loadAll}
+          onCreated={refreshCatalogData}
           notify={notify}
           onError={handleError}
         />
@@ -135,16 +120,13 @@ export default function CatalogDashboard() {
       {tab === 'dictionary' && (
         <DictionaryValuesView attributes={attributes} notify={notify} onError={handleError} />
       )}
-      {tab === 'products' && (
-        <ProductsView
-          categories={categories}
-          productsPage={productsPage}
-          onSearch={searchProducts}
-          onRefresh={loadAll}
-          notify={notify}
-          onError={handleError}
-        />
-      )}
+      <ProductsView
+        categories={categories}
+        refreshToken={productsRefreshToken}
+        visible={tab === 'products'}
+        notify={notify}
+        onError={handleError}
+      />
     </div>
   );
 }
