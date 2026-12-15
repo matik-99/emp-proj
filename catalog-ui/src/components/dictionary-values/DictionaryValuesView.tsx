@@ -63,16 +63,14 @@ export function DictionaryValuesView({
       </Field>
 
       {attributeId !== '' ? (
-        <div className="dictionary-content">
+        <div className="dictionary-content" key={attributeId}>
           <CreateDictionaryValueForm
-            key={attributeId}
             attributeId={Number(attributeId)}
             onRefresh={refreshDictionaryValues}
             notify={notify}
             onError={onError}
           />
           <DictionaryValuesTable
-            key={attributeId}
             attributeId={Number(attributeId)}
             dictionaryValues={dictionaryValues}
             onRefresh={refreshDictionaryValues}
