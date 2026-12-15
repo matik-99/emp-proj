@@ -1,0 +1,52 @@
+import type { Page, Product } from '../../types';
+import { ProductTableRow } from './ProductTableRow';
+
+export function ProductsTable({
+  productsPage,
+}: {
+  productsPage: Page<Product>;
+}) {
+  const products = productsPage.content ?? [];
+
+  return (
+    <section className="products-section">
+      <div className="products-header">
+        <h2 className="products-title">
+          Products ({productsPage.totalElements})
+        </h2>
+      </div>
+
+      <div className="products-table-wrapper">
+        <table className="products-table">
+          <thead className="products-thead">
+            <tr>
+              <th scope="col" className="products-th">ID</th>
+              <th scope="col" className="products-th">EAN</th>
+              <th scope="col" className="products-th">Name</th>
+              <th scope="col" className="products-th">Category</th>
+              <th scope="col" className="products-th">Status</th>
+              <th scope="col" className="products-th">Version</th>
+              <th scope="col" className="products-th">Attributes</th>
+            </tr>
+          </thead>
+          <tbody className="products-tbody">
+            {products.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="products-empty-cell">
+                  No products found.
+                </td>
+              </tr>
+            ) : (
+              products.map((product) => (
+                <ProductTableRow
+                  key={product.id}
+                  product={product}
+                />
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

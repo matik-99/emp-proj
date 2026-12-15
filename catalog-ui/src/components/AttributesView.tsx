@@ -3,21 +3,19 @@ import { api } from '../api';
 import { DictionaryValuesView } from './DictionaryValuesView';
 import type { Attribute, Category } from '../types';
 
-interface AttributesViewProps {
-  categories: Category[];
-  attributes: Attribute[];
-  onCreated: () => Promise<void>;
-  notify: (message: string) => void;
-  onError: (error: unknown) => void;
-}
-
 export function AttributesView({
   categories,
   attributes,
   onCreated,
   notify,
   onError,
-}: AttributesViewProps) {
+}: {
+  categories: Category[];
+  attributes: Attribute[];
+  onCreated: () => Promise<void>;
+  notify: (message: string) => void;
+  onError: (error: unknown) => void;
+}) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [dataType, setDataType] = useState<Attribute['dataType']>('TEXT');

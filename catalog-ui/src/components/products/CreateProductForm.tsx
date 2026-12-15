@@ -1,27 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { api } from '../api';
-import type {
-  Attribute,
-  Category,
-  DictionaryValue,
-  Page,
-  Product,
-  ProductAttributeInput,
-} from '../types';
-import { BooleanAttributeField } from './BooleanAttributeField';
-import { DictionaryAttributeField } from './DictionaryAttributeField';
-import { NumberAttributeField } from './NumberAttributeField';
-import { TextAttributeField } from './TextAttributeField';
+import { api } from '../../api';
+import type { Attribute, Category, DictionaryValue, ProductAttributeInput } from '../../types';
+import { BooleanAttributeField } from '../BooleanAttributeField';
+import { DictionaryAttributeField } from '../DictionaryAttributeField';
+import { NumberAttributeField } from '../NumberAttributeField';
+import { TextAttributeField } from '../TextAttributeField';
 
-export function ProductsView({
+export function CreateProductForm({
   categories,
-  productsPage,
   onRefresh,
   notify,
   onError,
 }: {
   categories: Category[];
-  productsPage: Page<Product>;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -95,14 +86,35 @@ export function ProductsView({
   };
 
   return (
-    <div>
+    <>
       <h2>Create Product</h2>
-      <form onSubmit={submitProduct} style={{ display: 'grid', gap: 10, maxWidth: 500, marginBottom: 24 }}>
-        <input placeholder="EAN (e.g. 5901234567890)" value={ean} onChange={(event) => setEan(event.target.value)} required />
-        <input placeholder="Product name" value={name} onChange={(event) => setName(event.target.value)} required />
-        <select value={categoryId} onChange={(event) => void onCategoryChange(event.target.value)} required>
+      <form
+        onSubmit={submitProduct}
+        style={{ display: 'grid', gap: 10, maxWidth: 500, marginBottom: 24 }}
+      >
+        <input
+          placeholder="EAN (e.g. 5901234567890)"
+          value={ean}
+          onChange={(event) => setEan(event.target.value)}
+          required
+        />
+        <input
+          placeholder="Product name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
+        <select
+          value={categoryId}
+          onChange={(event) => void onCategoryChange(event.target.value)}
+          required
+        >
           <option value="">Select Category</option>
-          {categories.map((category) => <option key={category.id} value={category.id}>{category.fullPath}</option>)}
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.fullPath}
+            </option>
+          ))}
         </select>
         <select value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="DRAFT">DRAFT</option>
@@ -139,28 +151,10 @@ export function ProductsView({
           </div>
         )}
 
-        <button type="submit" style={{ padding: '8px 16px' }}>Create Product</button>
+        <button type="submit" style={{ padding: '8px 16px' }}>
+          Create Product
+        </button>
       </form>
-
-      <h2>Products ({productsPage.totalElements})</h2>
-      <table border={1} cellPadding={8} style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr><th>ID</th><th>EAN</th><th>Name</th><th>Category</th><th>Status</th><th>Version</th><th>Attributes</th></tr>
-        </thead>
-        <tbody>
-          {(productsPage.content || []).map((product) => (
-            <tr key={product.id}>
-              <td>{product.id}</td>
-              <td><code>{product.ean}</code></td>
-              <td>{product.name}</td>
-              <td>{product.categoryFullPath}</td>
-              <td>{product.status}</td>
-              <td>{product.version}</td>
-              <td><pre style={{ margin: 0, fontSize: 12 }}>{JSON.stringify(product.attributes, null, 2)}</pre></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    </>
   );
 }

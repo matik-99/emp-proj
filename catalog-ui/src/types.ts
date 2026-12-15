@@ -44,6 +44,16 @@ export interface Product {
   attributes: unknown;
 }
 
+export interface ProductAttributeEntry {
+  id: number | string;
+  attributeName: string;
+  valueText?: string | null;
+  valueNumber?: number | null;
+  valueBoolean?: boolean | null;
+  dictionaryValue?: string | null;
+  orphaned?: boolean;
+}
+
 export interface ProductCreateInput {
   ean: string;
   name: string;
