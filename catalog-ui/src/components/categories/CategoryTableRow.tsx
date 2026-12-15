@@ -63,39 +63,48 @@ export function CategoryTableRow({
       </td>
       <td className="categories-cell categories-cell-name">
         {editing ? (
-          <Input
-            aria-label="Category name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            disabled={saving}
-            className="categories-edit-control categories-edit-name"
-          />
+          <div className="categories-edit-fields">
+            <label className="categories-edit-label" htmlFor={`category-name-${category.id}`}>
+              Category name
+            </label>
+            <Input
+              id={`category-name-${category.id}`}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+              disabled={saving}
+              className="categories-edit-control categories-edit-name"
+            />
+          </div>
         ) : category.name}
       </td>
-      <td className="categories-cell">
+      <td className="categories-cell categories-cell-full-path">
         {editing ? (
-          <Select
-            aria-label="Parent category"
-            value={parentId}
-            onChange={(event) => setParentId(event.target.value)}
-            disabled={saving}
-            className="categories-edit-control categories-edit-parent"
-          >
-            {category.parentId == null && <option value="">Root category</option>}
-            {availableParents.map((parent) => (
-              <option key={parent.id} value={parent.id}>
-                {parent.fullPath}
-              </option>
-            ))}
-          </Select>
-        ) : (
-          <code className="categories-path">
-            {category.path}
-          </code>
-        )}
+          <div className="categories-edit-fields">
+            <div className="categories-current-full-path">
+              <span className="categories-edit-label">Current full path</span>
+              <span>{category.fullPath}</span>
+            </div>
+            <label className="categories-edit-label" htmlFor={`category-parent-${category.id}`}>
+              Parent category
+            </label>
+            <Select
+              id={`category-parent-${category.id}`}
+              value={parentId}
+              onChange={(event) => setParentId(event.target.value)}
+              disabled={saving}
+              className="categories-edit-control categories-edit-parent"
+            >
+              {category.parentId == null && <option value="">Root category</option>}
+              {availableParents.map((parent) => (
+                <option key={parent.id} value={parent.id}>
+                  {parent.fullPath}
+                </option>
+              ))}
+            </Select>
+          </div>
+        ) : category.fullPath}
       </td>
-      <td className="categories-cell categories-cell-full-path">{category.fullPath}</td>
       <td className="categories-cell">
         {editing ? (
           <form

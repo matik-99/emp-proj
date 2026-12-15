@@ -30,7 +30,6 @@ export function CategoriesTable({
             <tr>
               <th scope="col" className="categories-table-heading">ID</th>
               <th scope="col" className="categories-table-heading">Name</th>
-              <th scope="col" className="categories-table-heading">Path</th>
               <th scope="col" className="categories-table-heading">Full Path</th>
               <th scope="col" className="categories-table-heading">Actions</th>
             </tr>
@@ -38,7 +37,7 @@ export function CategoriesTable({
           <tbody className="categories-table-body">
             {categories.length === 0 ? (
               <tr>
-                <td colSpan={5} className="categories-empty-cell">
+                <td colSpan={4} className="categories-empty-cell">
                   No categories found.
                 </td>
               </tr>
