@@ -48,7 +48,7 @@ public class ProductService {
 
     public record ProductAttributeValueResponse(
             Long id,
-            Long attributeId,
+            String attributeName,
             String valueText,
             BigDecimal valueNumber,
             Boolean valueBoolean,
@@ -58,7 +58,7 @@ public class ProductService {
         static ProductAttributeValueResponse from(ProductAttributeValue productAttributeValue) {
             return new ProductAttributeValueResponse(
                     productAttributeValue.getId(),
-                    productAttributeValue.getAttributeId(),
+                    productAttributeValue.getAttribute().getName(),
                     productAttributeValue.getValueText(),
                     productAttributeValue.getValueNumber(),
                     productAttributeValue.getValueBoolean(),
@@ -182,19 +182,19 @@ public class ProductService {
                 if (input.valueText() == null || input.valueText().trim().isEmpty()) {
                     throw new IllegalArgumentException("Text value required for attribute: " + attr.getCode());
                 }
-                yield new ProductAttributeValue(productId, attr.getId(), input.valueText().trim(), null, null, null);
+                yield new ProductAttributeValue(productId, attr, input.valueText().trim(), null, null, null);
             }
             case NUMBER -> {
                 if (input.valueNumber() == null) {
                     throw new IllegalArgumentException("Number value required for attribute: " + attr.getCode());
                 }
-                yield new ProductAttributeValue(productId, attr.getId(), null, input.valueNumber(), null, null);
+                yield new ProductAttributeValue(productId, attr, null, input.valueNumber(), null, null);
             }
             case BOOLEAN -> {
                 if (input.valueBoolean() == null) {
                     throw new IllegalArgumentException("Boolean value required for attribute: " + attr.getCode());
                 }
-                yield new ProductAttributeValue(productId, attr.getId(), null, null, input.valueBoolean(), null);
+                yield new ProductAttributeValue(productId, attr, null, null, input.valueBoolean(), null);
             }
             case DICTIONARY -> {
                 if (input.dictionaryValueId() == null) {
@@ -208,7 +208,7 @@ public class ProductService {
                             "Dictionary value " + input.dictionaryValueId() + " does not belong to attribute " + attr.getCode()
                     );
                 }
-                yield new ProductAttributeValue(productId, attr.getId(), null, null, null, input.dictionaryValueId());
+                yield new ProductAttributeValue(productId, attr, null, null, null, input.dictionaryValueId());
             }
         };
     }
@@ -247,7 +247,7 @@ public class ProductService {
                 .stream().map(
                 value -> new ProductAttributeValue(
                         savedProduct.getId(),
-                        value.getAttributeId(),
+                        value.getAttribute(),
                         value.getValueText(),
                         value.getValueNumber(),
                         value.getValueBoolean(),
@@ -338,7 +338,8 @@ public class ProductService {
         List<Attribute> effectiveAttributes = attributeService.resolveEffectiveAttributesForCategory(category);
         Set<Long> activeAttrIds = existingValues.stream()
                 .filter(v -> !v.isOrphaned())
-                .map(ProductAttributeValue::getAttributeId)
+                .map(ProductAttributeValue::getAttribute)
+                .map(Attribute::getId)
                 .collect(Collectors.toSet());
 
         for (Attribute attr : effectiveAttributes) {

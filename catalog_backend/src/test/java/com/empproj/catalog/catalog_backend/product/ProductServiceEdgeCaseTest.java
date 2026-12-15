@@ -123,7 +123,7 @@ class ProductServiceEdgeCaseTest {
         setId(product, 200L);
 
         ProductAttributeValue value = new ProductAttributeValue(
-                200L, 30L, "A value", null, null, null
+                200L, categoryAAttribute, "A value", null, null, null
         );
 
         when(productRepository.findById(200L)).thenReturn(java.util.Optional.of(product));
@@ -240,19 +240,19 @@ class ProductServiceEdgeCaseTest {
     @Test
     void orphanedRequiredAttributeDoesNotAllowActiveValidation() {
         Category categoryB = category(21L, null, "Category B", "/");
-        Attribute newlyRequired = attribute(31L, "b_required", DataType.TEXT, true, false);
+        Attribute attr = attribute(31L, "b_required", DataType.TEXT, true, false);
         Product product = new Product("orphan-001", "Orphaned required", categoryB, ProductStatus.DRAFT);
         setId(product, 202L);
 
         ProductAttributeValue orphanedValue = new ProductAttributeValue(
-                202L, 31L, "Old value", null, null, null
+                202L, attr, "Old value", null, null, null
         );
         setBooleanField(orphanedValue, "isOrphaned", true);
 
         when(productRepository.findById(202L)).thenReturn(java.util.Optional.of(product));
         when(valueRepository.findAllByProductId(202L)).thenReturn(List.of(orphanedValue));
         when(attributeService.resolveEffectiveAttributesForCategory(categoryB))
-                .thenReturn(List.of(newlyRequired));
+                .thenReturn(List.of(attr));
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,

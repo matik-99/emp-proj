@@ -1,10 +1,14 @@
 package com.empproj.catalog.catalog_backend.product;
 
+import com.empproj.catalog.catalog_backend.attribute.Attribute;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
@@ -20,8 +24,9 @@ public class ProductAttributeValue {
     @Column(name = "product_id", nullable = false)
     private Long productId;
 
-    @Column(name = "attribute_id", nullable = false)
-    private Long attributeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "attribute_id", nullable = false)
+    private Attribute attribute;
 
     @Column(name = "value_text", columnDefinition = "TEXT")
     private String valueText;
@@ -40,9 +45,9 @@ public class ProductAttributeValue {
 
     protected ProductAttributeValue() {}
 
-    public ProductAttributeValue(Long productId, Long attributeId, String valueText, BigDecimal valueNumber, Boolean valueBoolean, Long dictionaryValueId) {
+    public ProductAttributeValue(Long productId, Attribute attribute, String valueText, BigDecimal valueNumber, Boolean valueBoolean, Long dictionaryValueId) {
         this.productId = productId;
-        this.attributeId = attributeId;
+        this.attribute = attribute;
         this.valueText = valueText;
         this.valueNumber = valueNumber;
         this.valueBoolean = valueBoolean;
@@ -58,8 +63,8 @@ public class ProductAttributeValue {
         return productId;
     }
 
-    public Long getAttributeId() {
-        return attributeId;
+    public Attribute getAttribute() {
+        return attribute;
     }
 
     public String getValueText() {

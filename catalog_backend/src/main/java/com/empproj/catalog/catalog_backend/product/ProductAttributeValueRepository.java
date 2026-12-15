@@ -16,7 +16,7 @@ public interface ProductAttributeValueRepository extends JpaRepository<ProductAt
     @Modifying(clearAutomatically = true)
     @Query("""
             UPDATE ProductAttributeValue pav
-            SET pav.isOrphaned = CASE WHEN pav.attributeId IN (:allowedAttributeIds) THEN false ELSE true END
+            SET pav.isOrphaned = CASE WHEN pav.attribute.id IN (:allowedAttributeIds) THEN false ELSE true END
             WHERE pav.productId = :productId
             """)
     void updateOrphanedFlags(
