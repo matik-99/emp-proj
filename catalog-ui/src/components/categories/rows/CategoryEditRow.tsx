@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Input, Select } from '@headlessui/react';
-import { api } from '../../api';
-import type { Category } from '../../types';
+import { api } from '../../../api';
+import type { Category } from '../../../types';
 import { CategoryTreeToggle } from './CategoryTreeToggle';
 
 export function CategoryEditRow({

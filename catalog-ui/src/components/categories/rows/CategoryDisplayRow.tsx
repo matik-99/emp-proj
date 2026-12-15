@@ -1,5 +1,5 @@
 import { Button } from '@headlessui/react';
-import type { Category } from '../../types';
+import type { Category } from '../../../types';
 import { CategoryTreeToggle } from './CategoryTreeToggle';
 
 export function CategoryDisplayRow({

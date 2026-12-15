@@ -1,4 +1,4 @@
-import type { Category } from '../../types';
+import type { Category } from '../../../types';
 import { CategoryTableRow, type CategoryTableRowProps } from './CategoryTableRow';
 
 interface CategoryTreeRowsProps

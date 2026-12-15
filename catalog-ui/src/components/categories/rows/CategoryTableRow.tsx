@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Category } from '../../types';
+import type { Category } from '../../../types';
 import { CategoryDisplayRow } from './CategoryDisplayRow';
 import { CategoryEditRow } from './CategoryEditRow';
 

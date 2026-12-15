@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Category } from '../../types';
-import { CategoryTreeRows } from './CategoryTreeRows';
+import { CategoryTreeRows } from './rows/CategoryTreeRows';
 
 export function CategoriesTable({
   categories,
