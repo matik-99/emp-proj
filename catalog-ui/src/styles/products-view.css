@@ -1,5 +1,3 @@
-@import 'tailwindcss';
-
 @layer components {
   .products-page {
     display: flex;
@@ -23,11 +21,7 @@
   }
 
   .products-title {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--color-white);
   }
 
   .products-search {
@@ -201,10 +195,6 @@
   .products-table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border-radius: 0.75rem;
-    border: 1px solid var(--color-zinc-800);
-    background-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
-    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
   }
 
   .products-pagination {
@@ -257,18 +247,12 @@
   }
 
   .products-thead {
-    background-color: color-mix(in oklab, var(--color-zinc-800) 75%, transparent);
-    border-bottom: 1px solid var(--color-zinc-700);
     font-size: 0.75rem;
     line-height: 1rem;
-    font-weight: 600;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-zinc-400);
   }
 
   .products-th {
-    padding: 0.75rem 1rem;
     white-space: nowrap;
   }
 
@@ -302,23 +286,13 @@
   .products-tr {
     vertical-align: top;
     border-bottom: 1px solid color-mix(in oklab, var(--color-zinc-800) 80%, transparent);
-    transition: background-color 150ms ease;
   }
 
   .products-tr:last-child {
     border-bottom: none;
   }
 
-  .products-tr:hover {
-    background-color: color-mix(in oklab, var(--color-zinc-800) 45%, transparent);
-  }
-
-  .products-td {
-    padding: 0.75rem 1rem;
-  }
-
   .products-td-id {
-    padding: 0.75rem 1rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     white-space: nowrap;
@@ -326,7 +300,6 @@
   }
 
   .products-td-ean {
-    padding: 0.75rem 1rem;
     white-space: nowrap;
   }
 
@@ -342,18 +315,15 @@
   }
 
   .products-td-name {
-    padding: 0.75rem 1rem;
     font-weight: 600;
     color: var(--color-white);
   }
 
   .products-td-category {
-    padding: 0.75rem 1rem;
     color: var(--color-zinc-300);
   }
 
   .products-td-status {
-    padding: 0.75rem 1rem;
     white-space: nowrap;
   }
 
@@ -371,7 +341,6 @@
   }
 
   .products-td-last-updated {
-    padding: 0.75rem 1rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     white-space: nowrap;
@@ -382,12 +351,6 @@
     white-space: nowrap;
     font-family: var(--font-mono);
     color: var(--color-zinc-300);
-  }
-
-  .products-empty-cell {
-    padding: 2.5rem 1rem;
-    text-align: center;
-    color: var(--color-zinc-400);
   }
 
   .products-empty-attr {

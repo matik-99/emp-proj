@@ -1,0 +1,157 @@
+@layer components {
+  .attributes-title,
+  .categories-title,
+  .dictionary-page-title,
+  .products-title {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--color-white);
+  }
+
+  .attributes-title,
+  .categories-title,
+  .dictionary-page-title {
+    letter-spacing: -0.025em;
+  }
+
+  .products-title {
+    letter-spacing: -0.01em;
+  }
+
+  .attributes-panel,
+  .attributes-assignment-form,
+  .attributes-table-scroll,
+  .categories-table-wrapper,
+  .categories-form-panel,
+  .dictionary-panel,
+  .dictionary-table-wrapper,
+  .products-table-wrapper {
+    border: 1px solid var(--color-zinc-800);
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
+    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
+  }
+
+  .attributes-control,
+  .categories-form-control,
+  .dictionary-control {
+    width: 100%;
+    border: 1px solid var(--color-zinc-700);
+    border-radius: 0.5rem;
+    background-color: var(--color-zinc-950);
+    padding: 0.625rem 0.75rem;
+    color: var(--color-zinc-100);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition:
+      border-color 150ms ease,
+      outline-color 150ms ease;
+  }
+
+  .attributes-control,
+  .categories-form-control {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dictionary-control {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .attributes-control[data-focus],
+  .categories-form-control[data-focus],
+  .dictionary-control[data-focus] {
+    border-color: var(--color-indigo-400);
+    outline: 2px solid color-mix(in oklab, var(--color-indigo-400) 30%, transparent);
+  }
+
+  .attributes-disclosure-button,
+  .attributes-submit-button,
+  .categories-disclosure-button,
+  .categories-submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in oklab, var(--color-indigo-400) 40%, transparent);
+    border-radius: 0.5rem;
+    background-color: var(--color-indigo-500);
+    padding: 0.625rem 1rem;
+    color: var(--color-white);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 150ms ease;
+  }
+
+  .attributes-disclosure-button[data-hover],
+  .attributes-submit-button[data-hover],
+  .categories-disclosure-button[data-hover],
+  .categories-submit-button[data-hover] {
+    background-color: var(--color-indigo-400);
+  }
+
+  .attributes-disclosure-button[data-focus],
+  .categories-disclosure-button[data-focus] {
+    outline: 2px solid var(--color-indigo-300);
+    outline-offset: 2px;
+  }
+
+  .attributes-submit-button[data-disabled],
+  .categories-submit-button[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .attributes-table-head,
+  .categories-table-head,
+  .dictionary-table-head,
+  .products-thead {
+    border-bottom: 1px solid var(--color-zinc-700);
+    background-color: color-mix(in oklab, var(--color-zinc-800) 75%, transparent);
+    color: var(--color-zinc-400);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .attributes-table-heading,
+  .attributes-cell,
+  .categories-table-heading,
+  .categories-cell,
+  .dictionary-table-heading,
+  .dictionary-table-cell,
+  .dictionary-table-id,
+  .products-th,
+  .products-td,
+  .products-td-id,
+  .products-td-ean,
+  .products-td-name,
+  .products-td-category,
+  .products-td-status,
+  .products-td-last-updated {
+    padding: 0.75rem 1rem;
+  }
+
+  .attributes-row,
+  .categories-table-row,
+  .dictionary-table-row,
+  .products-tr {
+    transition: background-color 150ms ease;
+  }
+
+  .attributes-row:hover,
+  .categories-table-row:hover,
+  .dictionary-table-row:hover,
+  .products-tr:hover {
+    background-color: color-mix(in oklab, var(--color-zinc-800) 45%, transparent);
+  }
+
+  .attributes-empty-cell,
+  .categories-empty-cell,
+  .products-empty-cell {
+    padding: 2.5rem 1rem;
+    color: var(--color-zinc-400);
+    text-align: center;
+  }
+}

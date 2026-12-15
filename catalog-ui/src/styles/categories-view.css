@@ -1,5 +1,3 @@
-@import 'tailwindcss';
-
 @layer components {
   .categories-page {
     display: grid;
@@ -30,11 +28,7 @@
   }
 
   .categories-title {
-    font-size: 1.125rem;
-    line-height: 1.75rem;
-    font-weight: 600;
     letter-spacing: -0.025em;
-    color: var(--color-white);
   }
 
   .categories-description {
@@ -47,10 +41,6 @@
   .categories-table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border-radius: 0.75rem;
-    border: 1px solid var(--color-zinc-800);
-    background-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
-    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
   }
 
   .categories-table {
@@ -63,18 +53,11 @@
   }
 
   .categories-table-head {
-    border-bottom: 1px solid var(--color-zinc-700);
-    background-color: color-mix(in oklab, var(--color-zinc-800) 75%, transparent);
-    font-size: 0.75rem;
     line-height: 1rem;
-    font-weight: 600;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-zinc-400);
   }
 
   .categories-table-heading {
-    padding: 0.75rem 1rem;
     white-space: nowrap;
   }
 
@@ -85,19 +68,10 @@
   .categories-table-row {
     vertical-align: top;
     border-bottom: 1px solid color-mix(in oklab, var(--color-zinc-800) 80%, transparent);
-    transition: background-color 150ms ease;
   }
 
   .categories-table-row:last-child {
     border-bottom: none;
-  }
-
-  .categories-table-row:hover {
-    background-color: color-mix(in oklab, var(--color-zinc-800) 45%, transparent);
-  }
-
-  .categories-cell {
-    padding: 0.75rem 1rem;
   }
 
   .categories-cell-id {
@@ -165,12 +139,6 @@
 
   .categories-cell-full-path {
     color: var(--color-zinc-300);
-  }
-
-  .categories-empty-cell {
-    padding: 2.5rem 1rem;
-    text-align: center;
-    color: var(--color-zinc-400);
   }
 
   .categories-edit-control {
@@ -257,11 +225,7 @@
   }
 
   .categories-form-panel {
-    border-radius: 0.75rem;
-    border: 1px solid var(--color-zinc-800);
-    background-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
     padding: 1.25rem;
-    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
   }
 
   .categories-fieldset {
@@ -297,26 +261,6 @@
     font-size: 0.75rem;
     line-height: 1rem;
     color: var(--color-zinc-500);
-  }
-
-  .categories-form-control {
-    width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-zinc-700);
-    background-color: var(--color-zinc-950);
-    padding: 0.625rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--color-zinc-100);
-    box-shadow: var(--shadow-sm);
-    transition:
-      border-color 150ms ease,
-      outline-color 150ms ease;
-  }
-
-  .categories-form-control[data-focus] {
-    border-color: var(--color-indigo-400);
-    outline: 2px solid color-mix(in oklab, var(--color-indigo-400) 30%, transparent);
   }
 
   .categories-parent-picker {
@@ -390,42 +334,10 @@
     padding-top: 1.25rem;
   }
 
-  .categories-disclosure-button,
-  .categories-submit-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.5rem;
-    border: 1px solid color-mix(in oklab, var(--color-indigo-400) 40%, transparent);
-    background-color: var(--color-indigo-500);
-    padding: 0.625rem 1rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 600;
-    color: var(--color-white);
-    box-shadow: var(--shadow-sm);
-    transition: background-color 150ms ease;
-  }
-
   .categories-disclosure-button {
     flex-shrink: 0;
     cursor: pointer;
     gap: 0.5rem;
-  }
-
-  .categories-disclosure-button[data-hover],
-  .categories-submit-button[data-hover] {
-    background-color: var(--color-indigo-400);
-  }
-
-  .categories-disclosure-button[data-focus] {
-    outline: 2px solid var(--color-indigo-300);
-    outline-offset: 2px;
-  }
-
-  .categories-submit-button[data-disabled] {
-    cursor: not-allowed;
-    opacity: 0.6;
   }
 
   .categories-disclosure-icon {
