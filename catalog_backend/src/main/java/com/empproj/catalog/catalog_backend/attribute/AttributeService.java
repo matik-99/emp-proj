@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -63,6 +64,16 @@ public class AttributeService {
             boolean multiValued
     ) {}
 
+    public record UpdateAttributeRequest(
+            @Size(max = 100, message = "code must be at most 100 characters")
+            String code,
+            @Size(max = 255, message = "name must be at most 255 characters")
+            String name,
+            DataType dataType,
+            Boolean required,
+            Boolean multiValued
+    ) {}
+
     public record CreateDictionaryValueRequest(String value) {}
 
     public record UpdateDictionaryValueRequest(String value) {}
@@ -85,8 +96,14 @@ public class AttributeService {
 
     @Transactional
     public AttributeResponse createAttribute(CreateAttributeRequest request) {
+        String code = request.code().trim();
+        attributeRepository.findByCodeIgnoreCase(code)
+                .ifPresent(existing -> {
+                    throw new IllegalArgumentException("Attribute code already exists: " + code);
+                });
+
         Attribute attribute = new Attribute(
-                request.code().trim(),
+                code,
                 request.name().trim(),
                 request.dataType(),
                 request.required(),
@@ -138,6 +155,51 @@ public class AttributeService {
     public void deleteAttribute(Long attributeId) {
         Attribute attribute = getByIdOrThrow(attributeId);
         attributeRepository.delete(attribute);
+    }
+
+    @Transactional
+    public AttributeResponse updateAttribute(Long attributeId, UpdateAttributeRequest request) {
+        Attribute attribute = getByIdOrThrow(attributeId);
+
+        if (request.code() != null) {
+            String code = request.code().trim();
+            if (code.isEmpty()) {
+                throw new IllegalArgumentException("Attribute code cannot be blank");
+            }
+            if (code.length() > 100) {
+                throw new IllegalArgumentException("Attribute code must be at most 100 characters");
+            }
+            attributeRepository.findByCodeIgnoreCase(code)
+                    .filter(existing -> !existing.getId().equals(attributeId))
+                    .ifPresent(existing -> {
+                        throw new IllegalArgumentException("Attribute code already exists: " + code);
+                    });
+            attribute.setCode(code);
+        }
+
+        if (request.name() != null) {
+            String name = request.name().trim();
+            if (name.isEmpty()) {
+                throw new IllegalArgumentException("Attribute name cannot be blank");
+            }
+            if (name.length() > 255) {
+                throw new IllegalArgumentException("Attribute name must be at most 255 characters");
+            }
+            attribute.setName(name);
+        }
+
+        if (request.dataType() != null) {
+            attribute.setDataType(request.dataType());
+        }
+        if (request.required() != null) {
+            attribute.setRequired(request.required());
+        }
+        if (request.multiValued() != null) {
+            attribute.setMultiValued(request.multiValued());
+        }
+
+        Attribute saved = attributeRepository.saveAndFlush(attribute);
+        return AttributeResponse.from(saved != null ? saved : attribute);
     }
 
     @Transactional
