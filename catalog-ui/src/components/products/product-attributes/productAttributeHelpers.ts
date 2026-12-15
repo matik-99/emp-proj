@@ -1,4 +1,4 @@
-import type { ProductAttributeEntry } from '../../types';
+import type { ProductAttributeEntry } from '../../../types';
 
 export function formatAttributeValue(attr: ProductAttributeEntry): string {
   if (attr.valueText !== null && attr.valueText !== undefined && attr.valueText !== '') {

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../../api';
 import type { Attribute, Category, DictionaryValue, ProductAttributeInput } from '../../types';
-import { BooleanAttributeField } from '../BooleanAttributeField';
-import { DictionaryAttributeField } from '../DictionaryAttributeField';
-import { NumberAttributeField } from '../NumberAttributeField';
-import { TextAttributeField } from '../TextAttributeField';
+import { BooleanAttributeField } from './product-attributes/BooleanAttributeField';
+import { DictionaryAttributeField } from './product-attributes/DictionaryAttributeField';
+import { NumberAttributeField } from './product-attributes/NumberAttributeField';
+import { TextAttributeField } from './product-attributes/TextAttributeField';
 
 export function CreateProductForm({
   categories,

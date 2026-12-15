@@ -1,13 +1,7 @@
-import type { Attribute, DictionaryValue } from '../types';
+import type { Attribute } from '../../../types';
 
-export function DictionaryAttributeField({
-  attribute,
-  dictionaryValues,
-  value,
-  onValueChange,
-}: {
+export function BooleanAttributeField({ attribute, value, onValueChange }: {
   attribute: Attribute;
-  dictionaryValues: DictionaryValue[];
   value: string;
   onValueChange: (attributeId: number, value: string) => void;
 }) {
@@ -17,10 +11,9 @@ export function DictionaryAttributeField({
         {attribute.name} ({attribute.dataType}) {attribute.required ? '*' : ''}
       </label>
       <select value={value} onChange={(event) => onValueChange(attribute.id, event.target.value)}>
-        <option value="">-- select value --</option>
-        {dictionaryValues.map((dictionaryValue) => (
-          <option key={dictionaryValue.id} value={dictionaryValue.id}>{dictionaryValue.value}</option>
-        ))}
+        <option value="">-- unset --</option>
+        <option value="true">true</option>
+        <option value="false">false</option>
       </select>
     </div>
   );

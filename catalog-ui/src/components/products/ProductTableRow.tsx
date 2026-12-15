@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../api';
 import type { Category, Product, ProductAttributeEntry } from '../../types';
-import { ProductAttributeCell } from './ProductAttributeCell';
+import { ProductAttributeCell } from './product-attributes/ProductAttributeCell';
 
 export function ProductTableRow({
   product,
