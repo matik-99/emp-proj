@@ -5,6 +5,7 @@ import com.empproj.catalog.catalog_backend.category.CategoryService.CreateCatego
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,6 +39,12 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse save(@RequestBody CreateCategoryRequest request) {
         return categoryService.create(request);
+    }
+
+    @PatchMapping("/{categoryId}")
+    public CategoryResponse updateCategory(@PathVariable Long categoryId,
+                                           @RequestBody CategoryService.UpdateParentRequest request) {
+        return categoryService.updateParent(categoryId, request);
     }
 
     @DeleteMapping("/{categoryId}")

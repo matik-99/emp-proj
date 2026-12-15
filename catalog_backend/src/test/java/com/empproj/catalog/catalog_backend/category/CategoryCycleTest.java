@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Assumptions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CategoryCycleTest {
@@ -44,7 +46,8 @@ class CategoryCycleTest {
         assertEquals("A category cannot be moved beneath itself or one of its descendants", error.getMessage());
         assertEquals(originalPath, child.getPath());
         assertEquals(originalFullPath, child.getFullPath());
-        verifyNoInteractions();
+        verify(repository, never()).saveAndFlush(any());
+        verify(repository, never()).save(any());
 
         GlobalExceptionHandler handler = new GlobalExceptionHandler();
         MockHttpServletRequest httpRequest = new MockHttpServletRequest();
