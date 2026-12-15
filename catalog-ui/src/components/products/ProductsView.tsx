@@ -3,7 +3,7 @@ import type {
   Page,
   Product,
 } from '../../types';
-import { CreateProductForm } from './CreateProductForm';
+import { CreateProductForm } from './product-create/CreateProductForm';
 import { ProductsTable } from './ProductsTable';
 import '../../styles/products-view.css';
 
