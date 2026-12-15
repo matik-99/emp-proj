@@ -8,11 +8,11 @@ import { ProductsView } from './products/ProductsView';
 
 type Tab = 'categories' | 'attributes' | 'dictionary' | 'products';
 
-function fetchCatalogData() {
+function fetchCatalogData(productQuery = '') {
   return Promise.all([
     api.getCategories(),
     api.getAttributes(),
-    api.getProducts(),
+    api.getProducts({ q: productQuery }),
   ]);
 }
 
@@ -24,6 +24,7 @@ export default function CatalogDashboard() {
     content: [],
     totalElements: 0,
   });
+  const [productQuery, setProductQuery] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
@@ -45,11 +46,21 @@ export default function CatalogDashboard() {
 
   const loadAll = useCallback(async () => {
     try {
-      setCatalogData(await fetchCatalogData());
+      setCatalogData(await fetchCatalogData(productQuery));
     } catch (err) {
       handleError(err);
     }
-  }, [handleError, setCatalogData]);
+  }, [handleError, productQuery, setCatalogData]);
+
+  const searchProducts = useCallback(async (query: string) => {
+    const normalizedQuery = query.trim();
+    setProductQuery(normalizedQuery);
+    try {
+      setProductsPage(await api.getProducts({ q: normalizedQuery }));
+    } catch (err) {
+      handleError(err);
+    }
+  }, [handleError]);
 
   useEffect(() => {
     let active = true;
@@ -128,6 +139,7 @@ export default function CatalogDashboard() {
         <ProductsView
           categories={categories}
           productsPage={productsPage}
+          onSearch={searchProducts}
           onRefresh={loadAll}
           notify={notify}
           onError={handleError}

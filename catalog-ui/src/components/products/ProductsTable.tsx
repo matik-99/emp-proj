@@ -1,16 +1,19 @@
 import type { Page, Product } from '../../types';
 import type { Category } from '../../types';
+import { ProductSearchBar } from './ProductSearchBar';
 import { ProductTableRow } from './ProductTableRow';
 
 export function ProductsTable({
   productsPage,
   categories,
+  onSearch,
   onRefresh,
   notify,
   onError,
 }: {
   productsPage: Page<Product>;
   categories: Category[];
+  onSearch: (query: string) => Promise<void>;
   onRefresh: () => Promise<void>;
   notify: (message: string) => void;
   onError: (error: unknown) => void;
@@ -23,6 +26,7 @@ export function ProductsTable({
         <h2 className="products-title">
           Products ({productsPage.totalElements})
         </h2>
+        <ProductSearchBar onSearch={onSearch} />
       </div>
 
       <div className="products-table-wrapper">
