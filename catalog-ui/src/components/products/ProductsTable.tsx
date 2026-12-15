@@ -50,7 +50,7 @@ export function ProductsTable({
                 Status
               </th>
               <th scope="col" className="products-th">
-                Version
+                Last updated
               </th>
               <th scope="col" className="products-th">
                 Attributes

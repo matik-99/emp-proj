@@ -46,6 +46,7 @@ export interface Product {
   categoryFullPath: string;
   status: string;
   version: number;
+  updatedAt: string;
   attributes: unknown;
 }
 

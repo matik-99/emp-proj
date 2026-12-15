@@ -27,6 +27,16 @@ export function ProductTableRow({
     () => (product.attributes ?? []) as ProductAttributeEntry[],
     [product.attributes],
   );
+  const lastUpdated = new Date(product.updatedAt);
+  const formattedLastUpdated = Number.isNaN(lastUpdated.getTime())
+    ? product.updatedAt
+    : new Intl.DateTimeFormat(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(lastUpdated);
 
   useEffect(() => {
     if (!editing) return;
@@ -167,7 +177,7 @@ export function ProductTableRow({
           <span className="products-status-badge">{product.status}</span>
         )}
       </td>
-      <td className="products-td-version">{product.version}</td>
+      <td className="products-td-last-updated">{formattedLastUpdated}</td>
       <td className="products-td">
         <ProductAttributeCell
           productId={product.id}
