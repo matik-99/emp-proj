@@ -1,11 +1,10 @@
 services:
   db:
     image: postgres:17-alpine
-    container_name: catalog-db
     environment:
       POSTGRES_DB: catalog
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: 12345678
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-12345678}
     ports:
       - "5432:5432"
     volumes:
@@ -15,6 +14,29 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build:
+      context: ./catalog_backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/catalog
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-12345678}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./catalog-ui
+    environment:
+      VITE_API_BASE_URL: http://localhost:${BACKEND_PORT:-8080}/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
