@@ -16,6 +16,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                     JOIN FETCH p.category c
                     WHERE (:pathPrefix IS NULL OR c.path LIKE :pathPrefix)
                       AND (:status IS NULL OR p.status = :status)
+                      AND (:attributeId IS NULL OR EXISTS (
+                           SELECT pav.id FROM ProductAttributeValue pav
+                           WHERE pav.productId = p.id
+                             AND pav.attribute.id = :attributeId
+                             AND pav.dictionaryValue.id = :dictionaryValueId
+                      ))
                       AND (:q IS NULL OR :q = ''
                            OR LOWER(p.name) LIKE LOWER(CONCAT('%', :q, '%'))
                            OR p.ean LIKE CONCAT('%', :q, '%'))
@@ -25,6 +31,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                     JOIN p.category c
                     WHERE (:pathPrefix IS NULL OR c.path LIKE :pathPrefix)
                       AND (:status IS NULL OR p.status = :status)
+                      AND (:attributeId IS NULL OR EXISTS (
+                           SELECT pav.id FROM ProductAttributeValue pav
+                           WHERE pav.productId = p.id
+                             AND pav.attribute.id = :attributeId
+                             AND pav.dictionaryValue.id = :dictionaryValueId
+                      ))
                       AND (:q IS NULL OR :q = ''
                            OR LOWER(p.name) LIKE LOWER(CONCAT('%', :q, '%'))
                            OR p.ean LIKE CONCAT('%', :q, '%'))
@@ -34,6 +46,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             @Param("pathPrefix") String pathPrefix,
             @Param("status") Product.ProductStatus status,
             @Param("q") String query,
+            @Param("attributeId") Long attributeId,
+            @Param("dictionaryValueId") Long dictionaryValueId,
             Pageable pageable
     );
 }

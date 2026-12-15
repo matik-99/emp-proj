@@ -51,9 +51,11 @@ public class ProductController {
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) ProductStatus status,
             @RequestParam(required = false) String query,
+            @RequestParam(required = false) Long attributeId,
+            @RequestParam(required = false) Long dictionaryValueId,
             @PageableDefault(size = 25, sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return productService.search(categoryId, status, query, pageable);
+        return productService.search(categoryId, status, query, attributeId, dictionaryValueId, pageable);
     }
 
     @PatchMapping("/{productId}")

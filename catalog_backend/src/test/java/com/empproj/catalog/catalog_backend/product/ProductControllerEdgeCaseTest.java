@@ -9,6 +9,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.data.domain.Pageable;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -158,6 +159,18 @@ class ProductControllerEdgeCaseTest {
                 .andExpect(status().isOk());
 
         verify(productService).getById(10L);
+    }
+
+    @Test
+    void searchForwardsDictionaryAttributeAndValueFilters() throws Exception {
+        mockMvc.perform(get("/api/products")
+                        .param("attributeId", "12")
+                        .param("dictionaryValueId", "34"))
+                .andExpect(status().isOk());
+
+        verify(productService).search(
+                eq(null), eq(null), eq(null), eq(12L), eq(34L), any(Pageable.class)
+        );
     }
 
     @Test

@@ -30,8 +30,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 @ExtendWith(MockitoExtension.class)
 class ProductServiceEdgeCaseTest {
@@ -49,6 +52,46 @@ class ProductServiceEdgeCaseTest {
 
     @InjectMocks
     private ProductService productService;
+
+    @Test
+    void dictionarySearchRequiresBothFilterIds() {
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.search(null, null, null, 10L, null, PageRequest.of(0, 25))
+        );
+
+        assertTrue(error.getMessage().contains("must be provided together"));
+        verifyNoInteractions(categoryService, productRepository, valueRepository, attributeService,
+                dictionaryValueRepository);
+    }
+
+    @Test
+    void dictionarySearchRejectsNonDictionaryAttributes() {
+        when(attributeService.getByIdOrThrow(10L))
+                .thenReturn(attribute(10L, "title", DataType.TEXT, false, false));
+
+        IllegalArgumentException error = assertThrows(
+                IllegalArgumentException.class,
+                () -> productService.search(null, null, null, 10L, 20L, PageRequest.of(0, 25))
+        );
+
+        assertTrue(error.getMessage().contains("not DICTIONARY"));
+        verifyNoInteractions(categoryService, productRepository, valueRepository, dictionaryValueRepository);
+    }
+
+    @Test
+    void dictionarySearchPassesTheSelectedPairToRepository() {
+        when(attributeService.getByIdOrThrow(10L))
+                .thenReturn(attribute(10L, "kind", DataType.DICTIONARY, false, false));
+        when(dictionaryValueRepository.findById(20L))
+                .thenReturn(java.util.Optional.of(new DictionaryValue(10L, "Standard")));
+        when(productRepository.searchProducts(null, null, "", 10L, 20L, PageRequest.of(0, 25)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        productService.search(null, null, null, 10L, 20L, PageRequest.of(0, 25));
+
+        verify(productRepository).searchProducts(null, null, "", 10L, 20L, PageRequest.of(0, 25));
+    }
 
     @Test
     void activeProductInDeepInheritanceUsesAllEffectiveAttributes() {

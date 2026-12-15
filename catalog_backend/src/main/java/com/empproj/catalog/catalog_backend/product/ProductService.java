@@ -260,16 +260,36 @@ public class ProductService {
     }
 
     public Page<ProductResponse> search(Long categoryId,
-                                                              ProductStatus status,
-                                                              String query,
-                                                              Pageable pageable) {
+                                        ProductStatus status,
+                                        String query,
+                                        Long attributeId,
+                                        Long dictionaryValueId,
+                                        Pageable pageable) {
+        if ((attributeId == null) != (dictionaryValueId == null)) {
+            throw new IllegalArgumentException("attributeId and dictionaryValueId must be provided together");
+        }
+        if (attributeId != null) {
+            Attribute attribute = attributeService.getByIdOrThrow(attributeId);
+            if (attribute.getDataType() != DataType.DICTIONARY) {
+                throw new IllegalArgumentException("Attribute is not DICTIONARY attribute");
+            }
+            DictionaryValue dictionaryValue = dictionaryValueRepository.findById(dictionaryValueId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Dictionary value not found: " + dictionaryValueId
+                    ));
+            if (!dictionaryValue.getAttributeId().equals(attributeId)) {
+                throw new IllegalArgumentException("Dictionary value does not belong to attribute");
+            }
+        }
         String pathPrefix = null;
         if (categoryId != null) {
             Category category = categoryService.getByIdOrThrow(categoryId);
             pathPrefix = category.getPath() + "%";
         }
         String normalizedQuery = query != null ? query.trim() : "";
-        Page<Product> page = productRepository.searchProducts(pathPrefix, status, normalizedQuery, pageable);
+        Page<Product> page = productRepository.searchProducts(
+                pathPrefix, status, normalizedQuery, attributeId, dictionaryValueId, pageable
+        );
         List<Long> productIds = page.getContent().stream().map(Product::getId).toList();
 
         Map<Long, List<ProductAttributeValue>> valuesByProductId = productIds.isEmpty() ? Collections.emptyMap()
