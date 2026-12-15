@@ -343,8 +343,11 @@ public class ProductService {
         ProductStatus status = request.status() != null ? request.status() : product.getStatus();
         List<ProductAttributeValue> currentValues = productAttributeValueRepository.findAllByProductId(product.getId());
 
-        if (status == ProductStatus.ACTIVE) {
+        if (request.status() == ProductStatus.ACTIVE) {
             validateRequiredAttributesPresent(product.getCategory(), currentValues);
+        } else if (status == ProductStatus.ACTIVE
+                && !findMissingRequiredAttributes(product.getCategory(), currentValues).isEmpty()) {
+            status = ProductStatus.DRAFT;
         }
 
         product.setStatus(status);
@@ -355,6 +358,17 @@ public class ProductService {
     }
 
     private void validateRequiredAttributesPresent(Category category, List<ProductAttributeValue> existingValues) {
+        List<Attribute> missingAttributes = findMissingRequiredAttributes(category, existingValues);
+        if (!missingAttributes.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Cannot activate product; missing required attribute: " + missingAttributes.getFirst().getCode()
+            );
+        }
+    }
+
+    private List<Attribute> findMissingRequiredAttributes(
+            Category category,
+            List<ProductAttributeValue> existingValues) {
         List<Attribute> effectiveAttributes = attributeService.resolveEffectiveAttributesForCategory(category);
         Set<Long> activeAttrIds = existingValues.stream()
                 .filter(v -> !v.isOrphaned())
@@ -362,11 +376,10 @@ public class ProductService {
                 .map(Attribute::getId)
                 .collect(Collectors.toSet());
 
-        for (Attribute attr : effectiveAttributes) {
-            if (attr.isRequired() && !activeAttrIds.contains(attr.getId())) {
-                throw new IllegalArgumentException("Cannot activate product; missing required attribute: " + attr.getCode());
-            }
-        }
+        return effectiveAttributes.stream()
+                .filter(Attribute::isRequired)
+                .filter(attr -> !activeAttrIds.contains(attr.getId()))
+                .toList();
     }
 
     @Transactional
@@ -378,11 +391,17 @@ public class ProductService {
                 resolvedInputs,
                 product.getCategory(),
                 product.getId(),
-                product.getStatus() == ProductStatus.ACTIVE
+                false
         );
 
         productAttributeValueRepository.deleteAllByProductId(product.getId());
-        List<ProductAttributeValue> savedAttributeValues = productAttributeValueRepository.saveAll(attributeValues);
+        List<ProductAttributeValue> savedAttributeValues =
+                productAttributeValueRepository.saveAllAndFlush(attributeValues);
+
+        if (product.getStatus() == ProductStatus.ACTIVE
+                && !findMissingRequiredAttributes(product.getCategory(), savedAttributeValues).isEmpty()) {
+            product.setStatus(ProductStatus.DRAFT);
+        }
 
         product.touch();
         Product savedProduct = productRepository.saveAndFlush(product);

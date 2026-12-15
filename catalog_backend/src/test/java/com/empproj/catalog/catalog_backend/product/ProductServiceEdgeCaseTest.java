@@ -226,6 +226,68 @@ class ProductServiceEdgeCaseTest {
     }
 
     @Test
+    void movingActiveProductToCategoryWithMissingRequiredAttributeDraftsIt() {
+        Category categoryA = category(20L, null, "Category A", "/");
+        Category categoryB = category(21L, null, "Category B", "/");
+        Attribute newlyRequired = attribute(31L, "b_required", DataType.TEXT, true, false);
+        Product product = new Product("move-active-001", "Active product", categoryA, ProductStatus.ACTIVE);
+        setId(product, 206L);
+
+        when(productRepository.findById(206L)).thenReturn(java.util.Optional.of(product));
+        when(categoryService.getByIdOrThrow(21L)).thenReturn(categoryB);
+        when(attributeService.resolveEffectiveAttributesForCategory(categoryB)).thenReturn(List.of(newlyRequired));
+        when(valueRepository.findAllByProductId(206L)).thenReturn(List.of());
+        when(productRepository.saveAndFlush(any(Product.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProductService.ProductResponse response = productService.updateProduct(
+                206L, new UpdateProductRequest(null, 21L, null, null)
+        );
+
+        assertEquals(ProductStatus.DRAFT, response.status());
+        assertEquals(21L, response.categoryId());
+    }
+
+    @Test
+    void replacingActiveProductValuesWithoutRequiredAttributeDraftsIt() {
+        Category category = category(40L, null, "Required category", "/");
+        Attribute required = attribute(42L, "required_text", DataType.TEXT, true, false);
+        Product product = new Product("replace-active-001", "Active product", category, ProductStatus.ACTIVE);
+        setId(product, 207L);
+
+        when(productRepository.findById(207L)).thenReturn(java.util.Optional.of(product));
+        when(attributeService.resolveEffectiveAttributesForCategory(category)).thenReturn(List.of(required));
+        when(valueRepository.saveAllAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(productRepository.saveAndFlush(any(Product.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProductService.ProductResponse response = productService.replaceAttributeValues(207L, List.of());
+
+        assertEquals(ProductStatus.DRAFT, response.status());
+    }
+
+    @Test
+    void replacingActiveProductValuesWithRequiredAttributeKeepsItActive() {
+        Category category = category(40L, null, "Required category", "/");
+        Attribute required = attribute(42L, "required_text", DataType.TEXT, true, false);
+        Product product = new Product("replace-active-002", "Active product", category, ProductStatus.ACTIVE);
+        setId(product, 208L);
+
+        when(productRepository.findById(208L)).thenReturn(java.util.Optional.of(product));
+        when(attributeService.resolveEffectiveAttributesForCategory(category)).thenReturn(List.of(required));
+        when(valueRepository.saveAllAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(productRepository.saveAndFlush(any(Product.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        ProductService.ProductResponse response = productService.replaceAttributeValues(
+                208L,
+                List.of(new AttributeValueInput(42L, "Filled", null, null, null))
+        );
+
+        assertEquals(ProductStatus.ACTIVE, response.status());
+    }
+
+    @Test
     void dictionaryValueFromAnotherAttributeIsRejected() {
         Category category = category(40L, null, "Dictionary category", "/");
         Attribute submittedAttribute = attribute(40L, "color", DataType.DICTIONARY, false, false);
