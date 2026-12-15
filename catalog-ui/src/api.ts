@@ -47,6 +47,11 @@ export const api = {
   getAttributes: () => request<Attribute[]>('/attributes'),
   createAttribute: (body: Omit<Attribute, 'id'>) =>
     request<Attribute>('/attributes', { method: 'POST', body: JSON.stringify(body) }),
+  updateAttribute: (attributeId: number, body: Omit<Attribute, 'id'>) =>
+    request<Attribute>(`/attributes/${attributeId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
   deleteAttribute: (attributeId: number) =>
     request<null>(`/attributes/${attributeId}`, { method: 'DELETE' }),
   assignAttributeToCategory: (categoryId: number, attributeId: number) =>

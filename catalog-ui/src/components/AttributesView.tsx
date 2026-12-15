@@ -26,7 +26,12 @@ export function AttributesView({
         notify={notify}
         onError={onError}
       />
-      <AttributesTable attributes={attributes} />
+      <AttributesTable
+        attributes={attributes}
+        onRefresh={onCreated}
+        notify={notify}
+        onError={onError}
+      />
     </div>
   );
 }
