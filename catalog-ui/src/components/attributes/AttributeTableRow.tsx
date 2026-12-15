@@ -69,11 +69,11 @@ export function AttributeTableRow({
   };
 
   return (
-    <tr className="transition-colors hover:bg-zinc-800/45">
-      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-400">
+    <tr className="attributes-row">
+      <td className="attributes-cell attributes-cell-id">
         {attribute.id}
       </td>
-      <td className="px-4 py-3">
+      <td className="attributes-cell">
         {editing ? (
           <input
             form={formId}
@@ -82,15 +82,15 @@ export function AttributeTableRow({
             onChange={(event) => setCode(event.target.value)}
             required
             disabled={saving}
-            className="w-full min-w-32 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 font-mono text-xs text-zinc-100"
+            className="attributes-inline-input attributes-inline-code"
           />
         ) : (
-          <code className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-xs text-zinc-100">
+          <code className="attributes-code">
             {attribute.code}
           </code>
         )}
       </td>
-      <td className="px-4 py-3 font-medium text-white">
+      <td className="attributes-cell attributes-cell-name">
         {editing ? (
           <input
             form={formId}
@@ -99,11 +99,11 @@ export function AttributeTableRow({
             onChange={(event) => setName(event.target.value)}
             required
             disabled={saving}
-            className="w-full min-w-36 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm text-zinc-100"
+            className="attributes-inline-input attributes-inline-name"
           />
         ) : attribute.name}
       </td>
-      <td className="px-4 py-3">
+      <td className="attributes-cell">
         {editing ? (
           <select
             form={formId}
@@ -111,7 +111,7 @@ export function AttributeTableRow({
             value={dataType}
             onChange={(event) => setDataType(event.target.value as Attribute['dataType'])}
             disabled={saving}
-            className="rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-100"
+            className="attributes-inline-select"
           >
             <option value="TEXT">TEXT</option>
             <option value="NUMBER">NUMBER</option>
@@ -119,12 +119,12 @@ export function AttributeTableRow({
             <option value="DICTIONARY">DICTIONARY</option>
           </select>
         ) : (
-          <span className="inline-flex rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-300">
+          <span className="attributes-data-type">
             {attribute.dataType}
           </span>
         )}
       </td>
-      <td className="px-4 py-3">
+      <td className="attributes-cell">
         {editing ? (
           <input
             form={formId}
@@ -133,11 +133,11 @@ export function AttributeTableRow({
             checked={required}
             onChange={(event) => setRequired(event.target.checked)}
             disabled={saving}
-            className="size-4 rounded border-zinc-600 bg-zinc-950 accent-indigo-500"
+            className="attributes-row-checkbox"
           />
         ) : renderFlag(attribute.required)}
       </td>
-      <td className="px-4 py-3">
+      <td className="attributes-cell">
         {editing ? (
           <input
             form={formId}
@@ -146,21 +146,21 @@ export function AttributeTableRow({
             checked={multiValued}
             onChange={(event) => setMultiValued(event.target.checked)}
             disabled={saving}
-            className="size-4 rounded border-zinc-600 bg-zinc-950 accent-indigo-500"
+            className="attributes-row-checkbox"
           />
         ) : renderFlag(attribute.multiValued)}
       </td>
-      <td className="px-4 py-3">
+      <td className="attributes-cell">
         {editing ? (
           <form
             id={formId}
-            className="flex items-center gap-2"
+            className="attributes-row-actions"
             onSubmit={(event) => void saveAttribute(event)}
           >
             <button
               type="submit"
               disabled={saving || deleting}
-              className="rounded-md border border-indigo-400/40 bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="attributes-row-action attributes-row-action-primary"
             >
               {saving ? 'Saving...' : 'Save'}
             </button>
@@ -168,18 +168,18 @@ export function AttributeTableRow({
               type="button"
               onClick={() => setEditing(false)}
               disabled={saving}
-              className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="attributes-row-action attributes-row-action-cancel"
             >
               Cancel
             </button>
           </form>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="attributes-row-actions">
             <button
               type="button"
               onClick={startEditing}
               disabled={deleting}
-              className="rounded-md border border-indigo-400/40 bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="attributes-row-action attributes-row-action-primary"
             >
               Edit
             </button>
@@ -187,7 +187,7 @@ export function AttributeTableRow({
               type="button"
               onClick={() => void deleteAttribute()}
               disabled={deleting}
-              className="rounded-md border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="attributes-row-action attributes-row-action-delete"
             >
               {deleting ? 'Deleting...' : 'Delete'}
             </button>
@@ -201,9 +201,7 @@ export function AttributeTableRow({
 function renderFlag(enabled: boolean) {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-        enabled ? 'bg-emerald-500/10 text-emerald-300' : 'bg-zinc-800 text-zinc-400'
-      }`}
+      className={`attributes-flag ${enabled ? 'attributes-flag-enabled' : 'attributes-flag-disabled'}`}
     >
       {enabled ? 'Yes' : 'No'}
     </span>

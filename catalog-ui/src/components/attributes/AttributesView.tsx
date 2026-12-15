@@ -1,8 +1,8 @@
-import type { Attribute, Category } from '../types';
-import { AttributeAssignmentForm } from './attributes/AttributeAssignmentForm';
-import { AttributeCreateForm } from './attributes/AttributeCreateForm';
-import { AttributesTable } from './attributes/AttributesTable';
-import '../styles/attributes-view.css';
+import type { Attribute, Category } from '../../types';
+import { AttributeAssignmentForm } from './AttributeAssignmentForm';
+import { AttributeCreateForm } from './AttributeCreateForm';
+import { AttributesTable } from './AttributesTable';
+import '../../styles/attributes-view.css';
 
 export function AttributesView({
   categories,

@@ -23,10 +23,371 @@
   }
 
   .attributes-title {
+    color: var(--color-white);
     font-size: 1.125rem;
-    line-height: 1.75rem;
     font-weight: 600;
     letter-spacing: -0.025em;
+    line-height: 1.75rem;
+  }
+
+  .attributes-section-description {
+    margin-top: 0.25rem;
+    color: var(--color-zinc-400);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .attributes-disclosure-button,
+  .attributes-submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in oklab, var(--color-indigo-400) 40%, transparent);
+    border-radius: 0.5rem;
+    background-color: var(--color-indigo-500);
+    padding: 0.625rem 1rem;
     color: var(--color-white);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 150ms;
+  }
+
+  .attributes-disclosure-button {
+    flex-shrink: 0;
+    gap: 0.5rem;
+  }
+
+  .attributes-disclosure-button[data-hover],
+  .attributes-submit-button[data-hover] {
+    background-color: var(--color-indigo-400);
+  }
+
+  .attributes-disclosure-button[data-focus] {
+    outline: 2px solid var(--color-indigo-300);
+    outline-offset: 2px;
+  }
+
+  .attributes-disclosure-icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 150ms;
+  }
+
+  .attributes-disclosure-icon-open {
+    transform: rotate(45deg);
+  }
+
+  .attributes-panel,
+  .attributes-assignment-form,
+  .attributes-table-scroll {
+    border: 1px solid var(--color-zinc-800);
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--color-zinc-900) 85%, transparent);
+    box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.35);
+  }
+
+  .attributes-panel,
+  .attributes-assignment-form {
+    padding: 1.25rem;
+  }
+
+  .attributes-create-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .attributes-create-fieldset:disabled,
+  .attributes-assignment-fieldset:disabled {
+    opacity: 0.6;
+  }
+
+  .attributes-create-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .attributes-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .attributes-label {
+    display: block;
+    color: var(--color-zinc-200);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .attributes-description {
+    color: var(--color-zinc-500);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .attributes-control {
+    width: 100%;
+    border: 1px solid var(--color-zinc-700);
+    border-radius: 0.5rem;
+    background-color: var(--color-zinc-950);
+    padding: 0.625rem 0.75rem;
+    color: var(--color-zinc-100);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 150ms, outline-color 150ms;
+  }
+
+  .attributes-control[data-focus] {
+    border-color: var(--color-indigo-400);
+    outline: 2px solid color-mix(in oklab, var(--color-indigo-400) 30%, transparent);
+  }
+
+  .attributes-checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+    row-gap: 0.75rem;
+    border-top: 1px solid var(--color-zinc-800);
+    padding-top: 1rem;
+  }
+
+  .attributes-checkbox-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .attributes-checkbox,
+  .attributes-row-checkbox {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--color-zinc-600);
+    border-radius: 0.25rem;
+    background-color: var(--color-zinc-950);
+    accent-color: var(--color-indigo-500);
+  }
+
+  .attributes-checkbox:focus-visible {
+    outline: 2px solid var(--color-indigo-400);
+    outline-offset: 2px;
+  }
+
+  .attributes-checkbox-label {
+    color: var(--color-zinc-200);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .attributes-form-submit {
+    border-top: 1px solid var(--color-zinc-800);
+    padding-top: 1.25rem;
+  }
+
+  .attributes-submit-button[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .attributes-assignment-fieldset {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .attributes-table-scroll {
+    overflow-x: auto;
+  }
+
+  .attributes-table {
+    width: 100%;
+    min-width: 52rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+
+  .attributes-table-head {
+    border-bottom: 1px solid var(--color-zinc-700);
+    background-color: color-mix(in oklab, var(--color-zinc-800) 75%, transparent);
+    color: var(--color-zinc-400);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .attributes-table-heading,
+  .attributes-cell {
+    padding: 0.75rem 1rem;
+  }
+
+  .attributes-table-body {
+    color: var(--color-zinc-200);
+  }
+
+  .attributes-table-body > tr + tr {
+    border-top: 1px solid var(--color-zinc-800);
+  }
+
+  .attributes-empty-cell {
+    padding: 2.5rem 1rem;
+    color: var(--color-zinc-400);
+    text-align: center;
+  }
+
+  .attributes-row {
+    transition: background-color 150ms;
+  }
+
+  .attributes-row:hover {
+    background-color: color-mix(in oklab, var(--color-zinc-800) 45%, transparent);
+  }
+
+  .attributes-cell-id {
+    white-space: nowrap;
+    color: var(--color-zinc-400);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .attributes-cell-name {
+    color: var(--color-white);
+    font-weight: 500;
+  }
+
+  .attributes-code,
+  .attributes-inline-input,
+  .attributes-inline-select {
+    border: 1px solid var(--color-zinc-700);
+    border-radius: 0.375rem;
+    background-color: var(--color-zinc-950);
+    color: var(--color-zinc-100);
+  }
+
+  .attributes-code {
+    border-radius: 0.375rem;
+    background-color: var(--color-zinc-800);
+    padding: 0.25rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .attributes-inline-input {
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .attributes-inline-code {
+    min-width: 8rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .attributes-inline-name {
+    min-width: 9rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .attributes-inline-select {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .attributes-data-type {
+    display: inline-flex;
+    border: 1px solid color-mix(in oklab, var(--color-indigo-400) 30%, transparent);
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--color-indigo-500) 10%, transparent);
+    padding: 0.25rem 0.625rem;
+    color: var(--color-indigo-300);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .attributes-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .attributes-row-action {
+    border: 1px solid var(--color-zinc-700);
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1rem;
+  }
+
+  .attributes-row-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .attributes-row-action-primary {
+    border-color: color-mix(in oklab, var(--color-indigo-400) 40%, transparent);
+    background-color: var(--color-indigo-500);
+    color: var(--color-white);
+  }
+
+  .attributes-row-action-cancel {
+    color: var(--color-zinc-200);
+  }
+
+  .attributes-row-action-delete {
+    border-color: color-mix(in oklab, var(--color-rose-400) 30%, transparent);
+    background-color: color-mix(in oklab, var(--color-rose-500) 10%, transparent);
+    color: var(--color-rose-200);
+  }
+
+  .attributes-flag {
+    display: inline-flex;
+    border-radius: 9999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+  }
+
+  .attributes-flag-enabled {
+    background-color: color-mix(in oklab, var(--color-emerald-500) 10%, transparent);
+    color: var(--color-emerald-300);
+  }
+
+  .attributes-flag-disabled {
+    background-color: var(--color-zinc-800);
+    color: var(--color-zinc-400);
+  }
+
+  @media (min-width: 40rem) {
+    .attributes-panel,
+    .attributes-assignment-form {
+      padding: 1.5rem;
+    }
+
+    .attributes-create-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attributes-assignment-fieldset {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .attributes-create-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }

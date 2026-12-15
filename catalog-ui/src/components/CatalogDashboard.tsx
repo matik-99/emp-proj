@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { Attribute, Category, Page, Product } from '../types';
-import { AttributesView } from './AttributesView';
+import { AttributesView } from './attributes/AttributesView';
 import { CategoriesView } from './categories/CategoriesView';
 import { DictionaryValuesView } from './DictionaryValuesView';
 import { ProductsView } from './products/ProductsView';

@@ -18,23 +18,23 @@ export function AttributesTable({
         <h2 className="attributes-title">All Attributes ({attributes.length})</h2>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/85 shadow-[0_10px_25px_-5px_rgb(0_0_0_/_0.35)]">
-        <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
-          <thead className="border-b border-zinc-700 bg-zinc-800/75 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+      <div className="attributes-table-scroll">
+        <table className="attributes-table">
+          <thead className="attributes-table-head">
             <tr>
-              <th scope="col" className="px-4 py-3">ID</th>
-              <th scope="col" className="px-4 py-3">Code</th>
-              <th scope="col" className="px-4 py-3">Name</th>
-              <th scope="col" className="px-4 py-3">Type</th>
-              <th scope="col" className="px-4 py-3">Required</th>
-              <th scope="col" className="px-4 py-3">Multi-valued</th>
-              <th scope="col" className="px-4 py-3">Actions</th>
+              <th scope="col" className="attributes-table-heading">ID</th>
+              <th scope="col" className="attributes-table-heading">Code</th>
+              <th scope="col" className="attributes-table-heading">Name</th>
+              <th scope="col" className="attributes-table-heading">Type</th>
+              <th scope="col" className="attributes-table-heading">Required</th>
+              <th scope="col" className="attributes-table-heading">Multi-valued</th>
+              <th scope="col" className="attributes-table-heading">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800 text-zinc-200">
+          <tbody className="attributes-table-body">
             {attributes.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-zinc-400">
+                <td colSpan={7} className="attributes-empty-cell">
                   No attributes found.
                 </td>
               </tr>
