@@ -51,26 +51,26 @@ export function DictionaryValuesTable({
   };
 
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-white">
-          Values <span className="text-sm font-normal text-zinc-400">({dictionaryValues.length})</span>
+    <section className="dictionary-table-section">
+      <div className="dictionary-table-header">
+        <h3 className="dictionary-table-title">
+          Values <span className="dictionary-table-title-count">({dictionaryValues.length})</span>
         </h3>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/85 shadow-[0_10px_25px_-5px_rgb(0_0_0_/_0.35)]">
-        <table className="w-full min-w-[32rem] text-left text-sm leading-5">
-          <thead className="border-b border-zinc-700 bg-zinc-800/75 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+      <div className="dictionary-table-wrapper">
+        <table className="dictionary-table">
+          <thead className="dictionary-table-head">
             <tr>
-              <th scope="col" className="px-4 py-3">ID</th>
-              <th scope="col" className="px-4 py-3">Value</th>
-              <th scope="col" className="px-4 py-3">Actions</th>
+              <th scope="col" className="dictionary-table-heading">ID</th>
+              <th scope="col" className="dictionary-table-heading">Value</th>
+              <th scope="col" className="dictionary-table-heading">Actions</th>
             </tr>
           </thead>
-          <tbody className="text-zinc-200">
+          <tbody className="dictionary-table-body">
             {dictionaryValues.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-4 py-8 text-center text-zinc-400">
+                <td colSpan={3} className="dictionary-empty-cell">
                   No dictionary values found.
                 </td>
               </tr>

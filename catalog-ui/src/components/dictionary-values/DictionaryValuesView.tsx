@@ -4,6 +4,7 @@ import { api } from '../../api';
 import type { Attribute, DictionaryValue } from '../../types';
 import { CreateDictionaryValueForm } from './CreateDictionaryValueForm';
 import { DictionaryValuesTable } from './DictionaryValuesTable';
+import '../../styles/dictionary-values.css';
 
 export function DictionaryValuesView({
   attributes,
@@ -35,20 +36,20 @@ export function DictionaryValuesView({
   const refreshDictionaryValues = () => loadDictionaryValues(attributeId);
 
   return (
-    <section className="space-y-5 text-left text-zinc-100">
-      <header className="space-y-1">
-        <h2 className="text-lg font-semibold tracking-tight text-white">Dictionary Values</h2>
-        <p className="text-sm text-zinc-400">
+    <section className="dictionary-page">
+      <header className="dictionary-page-header">
+        <h2 className="dictionary-page-title">Dictionary Values</h2>
+        <p className="dictionary-page-description">
           Manage the available values for a dictionary attribute.
         </p>
       </header>
 
-      <Field className="block max-w-xl space-y-1.5">
-        <Label className="text-sm font-medium text-zinc-200">Dictionary attribute</Label>
+      <Field className="dictionary-attribute-field">
+        <Label className="dictionary-field-label">Dictionary attribute</Label>
         <Select
           value={attributeId}
           onChange={(event) => void loadDictionaryValues(event.target.value)}
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 shadow-sm transition data-[focus]:border-indigo-400 data-[focus]:outline-2 data-[focus]:outline-indigo-400/30"
+          className="dictionary-control"
         >
           <option value="">Select a dictionary attribute</option>
           {attributes
@@ -62,7 +63,7 @@ export function DictionaryValuesView({
       </Field>
 
       {attributeId !== '' ? (
-        <div className="space-y-5">
+        <div className="dictionary-content">
           <CreateDictionaryValueForm
             key={attributeId}
             attributeId={Number(attributeId)}
