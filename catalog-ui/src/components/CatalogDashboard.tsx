@@ -16,6 +16,7 @@ export default function CatalogDashboard() {
   const [tab, setTab] = useState<Tab>('categories');
   const [categories, setCategories] = useState<Category[]>([]);
   const [attributes, setAttributes] = useState<Attribute[]>([]);
+  const [productQuery, setProductQuery] = useState('');
   const [productsRefreshToken, setProductsRefreshToken] = useState(0);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -69,6 +70,9 @@ export default function CatalogDashboard() {
           <button
             key={item}
             onClick={() => {
+              if (tab === 'products' && item !== 'products') {
+                setProductQuery('');
+              }
               setTab(item);
               setError('');
               setMessage('');
@@ -143,6 +147,8 @@ export default function CatalogDashboard() {
       ) : null}
       <ProductsView
         categories={categories}
+        productQuery={productQuery}
+        onProductQueryChange={setProductQuery}
         refreshToken={productsRefreshToken}
         visible={tab === 'products'}
         notify={notify}

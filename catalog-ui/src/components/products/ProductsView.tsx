@@ -18,12 +18,16 @@ import '../../styles/products-view.css';
 
 export function ProductsView({
   categories,
+  productQuery,
+  onProductQueryChange,
   refreshToken,
   visible,
   notify,
   onError,
 }: {
   categories: Category[];
+  productQuery: string;
+  onProductQueryChange: (query: string) => void;
   refreshToken: number;
   visible: boolean;
   notify: (message: string) => void;
@@ -36,7 +40,6 @@ export function ProductsView({
     size: PRODUCTS_PAGE_SIZE,
     totalPages: 0,
   });
-  const [productQuery, setProductQuery] = useState('');
   const [pageNumber, setPageNumber] = useState(0);
   const [sort, setSort] = useState<ProductSort>(DEFAULT_PRODUCT_SORT);
   const [statusFilter, setStatusFilter] = useState<ProductStatusFilter>('');
@@ -85,11 +88,11 @@ export function ProductsView({
   ]);
 
   const searchProducts = useCallback((query: string) => {
-    setProductQuery(query.trim());
+    onProductQueryChange(query.trim());
     setPageNumber(0);
     setSearchVersion((version) => version + 1);
     return Promise.resolve();
-  }, []);
+  }, [onProductQueryChange]);
 
   const changeProductsPage = useCallback((page: number) => {
     setPageNumber(page);
