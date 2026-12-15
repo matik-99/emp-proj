@@ -61,9 +61,7 @@ export default function CatalogDashboard() {
   const tabs: Tab[] = ['categories', 'attributes', 'dictionary', 'products'];
 
   return (
-    <div
-      style={{ maxWidth: 960, margin: '24px auto', fontFamily: 'sans-serif', padding: '0 16px' }}
-    >
+    <div className="catalog-dashboard">
       <h1>Catalog API Smoke Test</h1>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
