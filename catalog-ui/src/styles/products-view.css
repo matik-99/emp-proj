@@ -550,15 +550,6 @@
     border-color: color-mix(in oklab, var(--color-red-400) 75%, transparent);
   }
 
-  .catalog-dashboard {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 1600px;
-    margin: 24px auto;
-    padding: 0 24px;
-    font-family: sans-serif;
-  }
-
   @media (max-width: 900px) {
     .products-header {
       align-items: stretch;
@@ -571,10 +562,6 @@
   }
 
   @media (max-width: 600px) {
-    .catalog-dashboard {
-      padding: 0 12px;
-    }
-
     .products-filter {
       align-items: stretch;
       flex-direction: column;

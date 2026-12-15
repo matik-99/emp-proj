@@ -1,1 +1,1 @@
-export { default } from './components/CatalogDashboard';
+export { default } from './components/Catalog';

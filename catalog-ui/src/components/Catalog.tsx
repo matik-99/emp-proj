@@ -63,12 +63,16 @@ export default function CatalogDashboard() {
 
   return (
     <div className="catalog-dashboard">
-      <h1>Catalog API Smoke Test</h1>
+      <h1>Catalog</h1>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+      <div className="catalog-tabs" role="tablist" aria-label="Catalog sections">
         {tabs.map((item) => (
           <button
             key={item}
+            type="button"
+            role="tab"
+            aria-selected={tab === item}
+            className={`catalog-tab${tab === item ? ' catalog-tab-active' : ''}`}
             onClick={() => {
               if (tab === 'products' && item !== 'products') {
                 setProductQuery('');
@@ -77,50 +81,26 @@ export default function CatalogDashboard() {
               setError('');
               setMessage('');
             }}
-            style={{
-              padding: '8px 16px',
-              fontWeight: tab === item ? 'bold' : 'normal',
-              background: tab === item ? '#1e293b' : '#e2e8f0',
-              color: tab === item ? '#fff' : '#0f172a',
-              border: 'none',
-              borderRadius: 6,
-              cursor: 'pointer',
-            }}
           >
             {item.toUpperCase()}
           </button>
         ))}
         <button
+          type="button"
+          className="catalog-refresh-button"
           onClick={() => void refreshCatalogData()}
-          style={{ marginLeft: 'auto', padding: '8px 12px' }}
         >
           Refresh Data
         </button>
       </div>
 
       {error ? (
-        <div
-          style={{
-            padding: 12,
-            background: '#fee2e2',
-            color: '#991b1b',
-            borderRadius: 6,
-            marginBottom: 16,
-          }}
-        >
+        <div className="catalog-alert catalog-alert-error" role="alert">
           <strong>Error:</strong> {error}
         </div>
       ) : null}
       {message ? (
-        <div
-          style={{
-            padding: 12,
-            background: '#dcfce7',
-            color: '#166534',
-            borderRadius: 6,
-            marginBottom: 16,
-          }}
-        >
+        <div className="catalog-alert catalog-alert-success" role="status">
           {message}
         </div>
       ) : null}
