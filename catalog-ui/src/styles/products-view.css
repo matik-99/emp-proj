@@ -6,6 +6,7 @@
     flex-direction: column;
     gap: 1.5rem;
     color: var(--color-zinc-100);
+    text-align: left;
   }
 
   .products-section {

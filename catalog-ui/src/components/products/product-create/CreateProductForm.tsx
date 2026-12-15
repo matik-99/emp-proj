@@ -21,6 +21,7 @@ export function CreateProductForm({
   const [effectiveAttrs, setEffectiveAttrs] = useState<Attribute[]>([]);
   const [dictOptions, setDictOptions] = useState<Record<number, DictionaryValue[]>>({});
   const [attrInputs, setAttrInputs] = useState<Record<number, string[]>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onCategoryChange = async (catId: string) => {
     setCategoryId(catId);
@@ -73,6 +74,7 @@ export function CreateProductForm({
 
   const submitProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsSubmitting(true);
     try {
       const attributesPayload: ProductAttributeInput[] = effectiveAttrs.flatMap((attribute) =>
         (attrInputs[attribute.id] ?? [])
@@ -101,6 +103,8 @@ export function CreateProductForm({
       await onRefresh();
     } catch (err) {
       onError(err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -114,6 +118,7 @@ export function CreateProductForm({
       effectiveAttrs={effectiveAttrs}
       dictOptions={dictOptions}
       attrInputs={attrInputs}
+      isSubmitting={isSubmitting}
       onSubmit={submitProduct}
       onEanChange={setEan}
       onNameChange={setName}

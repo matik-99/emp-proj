@@ -1,4 +1,5 @@
 import type { Attribute } from '../../../types';
+import { Field, Input, Label } from '@headlessui/react';
 
 export function NumberAttributeField({ attribute, value, onValueChange }: {
   attribute: Attribute;
@@ -6,16 +7,15 @@ export function NumberAttributeField({ attribute, value, onValueChange }: {
   onValueChange: (attributeId: number, value: string) => void;
 }) {
   return (
-    <div style={{ marginTop: 8 }}>
-      <label style={{ display: 'block', fontSize: 13 }}>
-        {attribute.name} ({attribute.dataType}) {attribute.required ? '*' : ''}
-      </label>
-      <input
+    <Field className="space-y-1.5">
+      <Label className="block text-sm font-medium text-zinc-200">{attribute.name}</Label>
+      <Input
         type="number"
         step="any"
         value={value}
         onChange={(event) => onValueChange(attribute.id, event.target.value)}
+        className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 shadow-sm transition data-[focus]:border-indigo-400 data-[focus]:outline-2 data-[focus]:outline-indigo-400/30"
       />
-    </div>
+    </Field>
   );
 }

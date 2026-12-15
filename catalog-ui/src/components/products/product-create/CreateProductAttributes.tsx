@@ -1,4 +1,5 @@
 import type { Attribute, DictionaryValue } from '../../../types';
+import { Fieldset, Legend } from '@headlessui/react';
 import { BooleanAttributeField } from '../attribute-fields/BooleanAttributeField';
 import { DictionaryAttributeField } from '../attribute-fields/DictionaryAttributeField';
 import { NumberAttributeField } from '../attribute-fields/NumberAttributeField';
@@ -24,12 +25,23 @@ export function CreateProductAttributes({
   }
 
   return (
-    <div style={{ padding: 12, background: '#f8fafc', borderRadius: 6 }}>
-      <strong>Inherited / Effective Attributes:</strong>
+    <Fieldset className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-950/50 p-4 sm:p-5">
+      <Legend className="px-1 text-sm font-semibold text-zinc-100">
+        Inherited / Effective Attributes
+      </Legend>
       {attributes.map((attribute) => {
         const values = attributeInputs[attribute.id] ?? [''];
         return (
-          <div key={attribute.id}>
+          <Fieldset key={attribute.id} className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+            <Legend className="px-1 text-sm font-semibold text-indigo-300">
+              {attribute.name}
+              {attribute.required && (
+                <>
+                  {' '}
+                  <span className="text-red-300">Required</span>
+                </>
+              )}
+            </Legend>
             {values.map((value, index) => {
               const fieldProps = {
                 attribute,
@@ -62,10 +74,14 @@ export function CreateProductAttributes({
               }
 
               return (
-                <div key={fieldKey} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {field}
+                <div key={fieldKey} className="flex items-end gap-3">
+                  <div className="min-w-0 flex-1">{field}</div>
                   {attribute.multiValued && (
-                    <button type="button" onClick={() => onRemoveValue(attribute.id, index)}>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveValue(attribute.id, index)}
+                      className="mb-0.5 rounded-md border border-red-400/30 px-3 py-2 text-xs font-medium text-red-300 transition hover:bg-red-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+                    >
                       Remove
                     </button>
                   )}
@@ -73,13 +89,17 @@ export function CreateProductAttributes({
               );
             })}
             {attribute.multiValued && (
-              <button type="button" onClick={() => onAddValue(attribute.id)}>
+              <button
+                type="button"
+                onClick={() => onAddValue(attribute.id)}
+                className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-200 transition hover:border-indigo-400/50 hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+              >
                 Add value
               </button>
             )}
-          </div>
+          </Fieldset>
         );
       })}
-    </div>
+    </Fieldset>
   );
 }
