@@ -1,6 +1,7 @@
 package com.empproj.catalog.catalog_backend.product;
 
 import com.empproj.catalog.catalog_backend.attribute.Attribute;
+import com.empproj.catalog.catalog_backend.attribute.DictionaryValue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,21 +38,22 @@ public class ProductAttributeValue {
     @Column(name = "value_boolean")
     private Boolean valueBoolean;
 
-    @Column(name = "dictionary_value_id")
-    private Long dictionaryValueId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dictionary_value_id")
+    private DictionaryValue dictionaryValue;
 
     @Column(name = "is_orphaned",  nullable = false)
     private Boolean isOrphaned = false;
 
     protected ProductAttributeValue() {}
 
-    public ProductAttributeValue(Long productId, Attribute attribute, String valueText, BigDecimal valueNumber, Boolean valueBoolean, Long dictionaryValueId) {
+    public ProductAttributeValue(Long productId, Attribute attribute, String valueText, BigDecimal valueNumber, Boolean valueBoolean, DictionaryValue dictionaryValue) {
         this.productId = productId;
         this.attribute = attribute;
         this.valueText = valueText;
         this.valueNumber = valueNumber;
         this.valueBoolean = valueBoolean;
-        this.dictionaryValueId = dictionaryValueId;
+        this.dictionaryValue = dictionaryValue;
         this.isOrphaned = false;
     }
 
@@ -79,8 +81,8 @@ public class ProductAttributeValue {
         return valueBoolean;
     }
 
-    public Long getDictionaryValueId() {
-        return dictionaryValueId;
+    public DictionaryValue getDictionaryValue() {
+        return dictionaryValue;
     }
 
     public Boolean isOrphaned() {

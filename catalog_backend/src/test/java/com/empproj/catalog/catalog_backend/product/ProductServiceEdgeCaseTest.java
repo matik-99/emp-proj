@@ -91,6 +91,7 @@ class ProductServiceEdgeCaseTest {
         assertEquals(3L, response.categoryId());
         assertEquals(ProductStatus.ACTIVE, response.status());
         assertEquals(4, response.attributes().size());
+        assertEquals("Standard", response.attributes().get(1).dictionaryValue());
     }
 
     @Test

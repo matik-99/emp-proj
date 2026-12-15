@@ -3,6 +3,7 @@ package com.empproj.catalog.catalog_backend.product;
 import com.empproj.catalog.catalog_backend.attribute.Attribute;
 import com.empproj.catalog.catalog_backend.attribute.Attribute.DataType;
 import com.empproj.catalog.catalog_backend.attribute.AttributeService;
+import com.empproj.catalog.catalog_backend.attribute.DictionaryValue;
 import com.empproj.catalog.catalog_backend.attribute.DictionaryValueRepository;
 import com.empproj.catalog.catalog_backend.category.Category;
 import com.empproj.catalog.catalog_backend.category.CategoryService;
@@ -52,7 +53,7 @@ public class ProductService {
             String valueText,
             BigDecimal valueNumber,
             Boolean valueBoolean,
-            Long dictionaryValueId,
+            String dictionaryValue,
             Boolean orphaned
     ) {
         static ProductAttributeValueResponse from(ProductAttributeValue productAttributeValue) {
@@ -62,7 +63,9 @@ public class ProductService {
                     productAttributeValue.getValueText(),
                     productAttributeValue.getValueNumber(),
                     productAttributeValue.getValueBoolean(),
-                    productAttributeValue.getDictionaryValueId(),
+                    productAttributeValue.getDictionaryValue() == null
+                            ? null
+                            : productAttributeValue.getDictionaryValue().getValue(),
                     productAttributeValue.isOrphaned()
             );
         }
@@ -200,15 +203,12 @@ public class ProductService {
                 if (input.dictionaryValueId() == null) {
                     throw new IllegalArgumentException("Dictionary value ID required for attribute: " + attr.getCode());
                 }
-                boolean validDict = dictionaryValueRepository.findById(input.dictionaryValueId())
-                        .map(dv -> dv.getAttributeId().equals(attr.getId()))
-                        .orElse(false);
-                if (!validDict) {
-                    throw new IllegalArgumentException(
-                            "Dictionary value " + input.dictionaryValueId() + " does not belong to attribute " + attr.getCode()
-                    );
-                }
-                yield new ProductAttributeValue(productId, attr, null, null, null, input.dictionaryValueId());
+                DictionaryValue dictionaryValue = dictionaryValueRepository.findById(input.dictionaryValueId())
+                        .filter(dv -> dv.getAttributeId().equals(attr.getId()))
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Dictionary value " + input.dictionaryValueId() + " does not belong to attribute " + attr.getCode()
+                        ));
+                yield new ProductAttributeValue(productId, attr, null, null, null, dictionaryValue);
             }
         };
     }
@@ -251,7 +251,7 @@ public class ProductService {
                         value.getValueText(),
                         value.getValueNumber(),
                         value.getValueBoolean(),
-                        value.getDictionaryValueId()
+                        value.getDictionaryValue()
                 )
         ).toList();
 
