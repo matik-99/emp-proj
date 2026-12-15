@@ -17,28 +17,28 @@ export function CategoriesTable({
   onError: (error: unknown) => void;
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight text-white">
+    <section className="categories-section">
+      <div className="categories-header">
+        <h2 className="categories-title">
           Categories ({categories.length})
         </h2>
       </div>
 
-      <div className="w-full overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/85 shadow-[0_10px_25px_-5px_rgb(0_0_0_/_0.35)]">
-        <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
-          <thead className="border-b border-zinc-700 bg-zinc-800/75 text-xs font-semibold uppercase tracking-[0.06em] text-zinc-400">
+      <div className="categories-table-wrapper">
+        <table className="categories-table">
+          <thead className="categories-table-head">
             <tr>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">ID</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Name</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Path</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Full Path</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Actions</th>
+              <th scope="col" className="categories-table-heading">ID</th>
+              <th scope="col" className="categories-table-heading">Name</th>
+              <th scope="col" className="categories-table-heading">Path</th>
+              <th scope="col" className="categories-table-heading">Full Path</th>
+              <th scope="col" className="categories-table-heading">Actions</th>
             </tr>
           </thead>
-          <tbody className="text-zinc-200">
+          <tbody className="categories-table-body">
             {categories.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-zinc-400">
+                <td colSpan={5} className="categories-empty-cell">
                   No categories found.
                 </td>
               </tr>

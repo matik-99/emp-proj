@@ -3,6 +3,7 @@ import { api } from '../../api';
 import type { Category } from '../../types';
 import { CategoriesTable } from './CategoriesTable';
 import { CreateCategoryForm } from './CreateCategoryForm';
+import '../../styles/categories-view.css';
 
 interface CategoriesViewProps {
   categories: Category[];
@@ -35,7 +36,7 @@ export function CategoriesView({
   };
 
   return (
-    <div className="grid w-full grid-cols-1 gap-6 text-left text-zinc-100">
+    <div className="categories-page">
       <CreateCategoryForm
         categories={categories}
         onCreated={onCreated}

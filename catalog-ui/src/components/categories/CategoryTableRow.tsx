@@ -57,11 +57,11 @@ export function CategoryTableRow({
   const isBusy = saving || deletingCategoryId !== null;
 
   return (
-    <tr className="border-b border-zinc-800/80 transition-colors last:border-b-0 hover:bg-zinc-800/45">
-      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-400">
+    <tr className="categories-table-row">
+      <td className="categories-cell categories-cell-id">
         {category.id}
       </td>
-      <td className="px-4 py-3 font-semibold text-white">
+      <td className="categories-cell categories-cell-name">
         {editing ? (
           <Input
             aria-label="Category name"
@@ -69,18 +69,18 @@ export function CategoryTableRow({
             onChange={(event) => setName(event.target.value)}
             required
             disabled={saving}
-            className="w-full min-w-32 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-white"
+            className="categories-edit-control categories-edit-name"
           />
         ) : category.name}
       </td>
-      <td className="px-4 py-3">
+      <td className="categories-cell">
         {editing ? (
           <Select
             aria-label="Parent category"
             value={parentId}
             onChange={(event) => setParentId(event.target.value)}
             disabled={saving}
-            className="w-full min-w-40 rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-white"
+            className="categories-edit-control categories-edit-parent"
           >
             {category.parentId == null && <option value="">Root category</option>}
             {availableParents.map((parent) => (
@@ -90,22 +90,22 @@ export function CategoryTableRow({
             ))}
           </Select>
         ) : (
-          <code className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-xs text-zinc-100">
+          <code className="categories-path">
             {category.path}
           </code>
         )}
       </td>
-      <td className="px-4 py-3 text-zinc-300">{category.fullPath}</td>
-      <td className="px-4 py-3">
+      <td className="categories-cell categories-cell-full-path">{category.fullPath}</td>
+      <td className="categories-cell">
         {editing ? (
           <form
-            className="flex flex-wrap gap-1.5"
+            className="categories-actions categories-edit-actions"
             onSubmit={(event) => void saveCategory(event)}
           >
             <Button
               type="submit"
               disabled={isBusy}
-              className="inline-flex cursor-pointer items-center justify-center rounded-md border border-indigo-400/45 bg-zinc-800 px-2.5 py-1.5 text-xs font-semibold text-indigo-300 transition data-[hover]:bg-zinc-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55"
+              className="categories-action categories-action-save"
             >
               {saving ? 'Saving...' : 'Save'}
             </Button>
@@ -113,18 +113,18 @@ export function CategoryTableRow({
               type="button"
               onClick={() => setEditing(false)}
               disabled={isBusy}
-              className="inline-flex cursor-pointer items-center justify-center rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition data-[hover]:bg-zinc-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55"
+              className="categories-action categories-action-cancel"
             >
               Cancel
             </Button>
           </form>
         ) : (
-          <div className="flex gap-1.5">
+          <div className="categories-actions">
             <Button
               type="button"
               onClick={startEditing}
               disabled={isBusy}
-              className="inline-flex cursor-pointer items-center justify-center rounded-md border border-indigo-400/45 bg-zinc-800 px-2.5 py-1.5 text-xs font-semibold text-indigo-300 transition data-[hover]:bg-zinc-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55"
+              className="categories-action categories-action-edit"
             >
               Edit
             </Button>
@@ -132,7 +132,7 @@ export function CategoryTableRow({
               type="button"
               onClick={() => void onDelete(category)}
               disabled={isBusy}
-              className="inline-flex cursor-pointer items-center justify-center rounded-md border border-red-400/45 bg-zinc-800 px-2.5 py-1.5 text-xs font-semibold text-red-300 transition data-[hover]:bg-zinc-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55"
+              className="categories-action categories-action-delete"
             >
               {deletingCategoryId === category.id ? 'Deleting...' : 'Delete'}
             </Button>

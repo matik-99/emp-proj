@@ -17,9 +17,6 @@ import {
 import { api } from '../../api';
 import type { Category } from '../../types';
 
-const controlClassName =
-  'w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 shadow-sm transition data-[focus]:border-indigo-400 data-[focus]:outline-2 data-[focus]:outline-indigo-400/30';
-
 export function CreateCategoryForm({
   categories,
   onCreated,
@@ -58,15 +55,15 @@ export function CreateCategoryForm({
   return (
     <Disclosure>
       {({ open }) => (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
+        <section className="categories-section">
+          <div className="categories-header">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight text-white">Create Category</h2>
-              <p className="mt-1 text-sm text-zinc-400">
+              <h2 className="categories-title">Create Category</h2>
+              <p className="categories-description">
                 Add a category and optionally place it under a parent.
               </p>
             </div>
-            <DisclosureButton className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-indigo-400/40 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition data-[hover]:bg-indigo-400 data-[focus]:outline-2 data-[focus]:outline-offset-2 data-[focus]:outline-indigo-300">
+            <DisclosureButton className="categories-disclosure-button">
               {open ? 'Hide form' : 'Add category'}
               <svg
                 aria-hidden="true"
@@ -74,20 +71,20 @@ export function CreateCategoryForm({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className={`size-4 transition-transform ${open ? 'rotate-45' : ''}`}
+                className={`categories-disclosure-icon${open ? ' is-open' : ''}`}
               >
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </DisclosureButton>
           </div>
 
-          <DisclosurePanel className="rounded-xl border border-zinc-800 bg-zinc-900/85 p-5 shadow-[0_10px_25px_-5px_rgb(0_0_0_/_0.35)] sm:p-6">
+          <DisclosurePanel className="categories-form-panel">
             <form onSubmit={submit}>
-              <Fieldset disabled={isSubmitting} className="space-y-5 disabled:opacity-60">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <Field className="space-y-1.5">
-                    <Label className="block text-sm font-medium text-zinc-200">Category name</Label>
-                    <Description className="text-xs text-zinc-500">
+              <Fieldset disabled={isSubmitting} className="categories-fieldset">
+                <div className="categories-fields-grid">
+                  <Field className="categories-field">
+                    <Label className="categories-label">Category name</Label>
+                    <Description className="categories-field-description">
                       Use a clear name, such as Books.
                     </Description>
                     <Input
@@ -95,33 +92,33 @@ export function CreateCategoryForm({
                       onChange={(event) => setName(event.target.value)}
                       placeholder="e.g. Books"
                       required
-                      className={controlClassName}
+                      className="categories-form-control"
                     />
                   </Field>
 
-                  <Field className="space-y-1.5">
-                    <Label className="block text-sm font-medium text-zinc-200">Parent category</Label>
-                    <Description className="text-xs text-zinc-500">
+                  <Field className="categories-field">
+                    <Label className="categories-label">Parent category</Label>
+                    <Description className="categories-field-description">
                       Leave this as a root category or choose a parent.
                     </Description>
                     <Listbox value={parentId} onChange={setParentId} name="parentId">
-                      <div className="relative">
-                        <ListboxButton className={`${controlClassName} cursor-pointer text-left`}>
-                          <span className={selectedParent ? 'text-zinc-100' : 'text-zinc-500'}>
+                      <div className="categories-parent-picker">
+                        <ListboxButton className="categories-form-control categories-parent-button">
+                          <span className={selectedParent ? 'categories-selected-parent' : 'categories-parent-placeholder'}>
                             {selectedParent?.fullPath ?? 'Root category'}
                           </span>
                           <span
                             aria-hidden="true"
-                            className="float-right mt-1 size-2 rotate-45 border-b border-r border-zinc-400"
+                            className="categories-parent-caret"
                           />
                         </ListboxButton>
                         <ListboxOptions
                           anchor="bottom start"
-                          className="z-10 mt-2 max-h-60 w-[var(--button-width)] overflow-auto rounded-lg border border-zinc-700 bg-zinc-900 p-1 shadow-xl focus:outline-none"
+                          className="categories-parent-options"
                         >
                           <ListboxOption
                             value=""
-                            className="cursor-pointer rounded-md px-3 py-2 text-sm text-zinc-400 data-[focus]:bg-zinc-800"
+                            className="categories-parent-option categories-parent-option-root"
                           >
                             Root category
                           </ListboxOption>
@@ -129,7 +126,7 @@ export function CreateCategoryForm({
                             <ListboxOption
                               key={category.id}
                               value={String(category.id)}
-                              className="cursor-pointer rounded-md px-3 py-2 text-sm text-zinc-200 data-[focus]:bg-zinc-800 data-[selected]:font-semibold data-[selected]:text-indigo-300"
+                              className="categories-parent-option"
                             >
                               {category.fullPath}
                             </ListboxOption>
@@ -140,10 +137,10 @@ export function CreateCategoryForm({
                   </Field>
                 </div>
 
-                <div className="border-t border-zinc-800 pt-5">
+                <div className="categories-submit-row">
                   <Button
                     type="submit"
-                    className="inline-flex items-center justify-center rounded-lg border border-indigo-400/40 bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition data-[hover]:bg-indigo-400 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60"
+                    className="categories-submit-button"
                   >
                     {isSubmitting ? 'Creating...' : 'Create Category'}
                   </Button>
