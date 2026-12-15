@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../../api';
 import type { Attribute, Category, Product, ProductAttributeEntry } from '../../types';
+import { sortCategories } from '../categories/categoryHelpers';
 import { ProductAttributeCell } from './product-attributes/ProductAttributeCell';
 import { getRequiredAttributeCompleteness } from './product-attributes/productAttributeHelpers';
 
@@ -30,6 +31,7 @@ export function ProductTableRow({
   notify: (message: string) => void;
   onError: (error: unknown) => void;
 }) {
+  const sortedCategories = sortCategories(categories);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(product.name);
   const [categoryId, setCategoryId] = useState(String(product.categoryId));
@@ -147,7 +149,7 @@ export function ProductTableRow({
             required
             disabled={saving}
           >
-            {categories.map((category) => (
+            {sortedCategories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.fullPath}
               </option>

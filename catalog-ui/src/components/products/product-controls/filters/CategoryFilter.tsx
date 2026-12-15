@@ -1,4 +1,5 @@
 import type { Category } from '../../../../types';
+import { sortCategories } from '../../../categories/categoryHelpers';
 
 export function CategoryFilter({
   categories,
@@ -9,6 +10,8 @@ export function CategoryFilter({
   categoryIdFilter: number | undefined;
   onCategoryChange: (categoryId: number | undefined) => void;
 }) {
+  const sortedCategories = sortCategories(categories);
+
   return (
     <label className="products-filter">
       <span className="products-filter-label">Category</span>
@@ -28,7 +31,7 @@ export function CategoryFilter({
         }}
       >
         <option value="">All categories</option>
-        {categories.map((category) => (
+        {sortedCategories.map((category) => (
           <option key={category.id} value={category.id}>
             {category.fullPath}
           </option>

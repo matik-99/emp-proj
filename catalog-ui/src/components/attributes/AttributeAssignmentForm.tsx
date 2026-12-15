@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button, Description, Field, Fieldset, Label, Select } from '@headlessui/react';
 import { api } from '../../api';
 import type { Attribute, Category } from '../../types';
+import { sortCategories } from '../categories/categoryHelpers';
 
 export function AttributeAssignmentForm({
   categories,
@@ -17,6 +18,7 @@ export function AttributeAssignmentForm({
   const [categoryId, setCategoryId] = useState('');
   const [attributeId, setAttributeId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const sortedCategories = sortCategories(categories);
 
   const assignAttribute = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,7 +56,7 @@ export function AttributeAssignmentForm({
               className="attributes-control"
             >
               <option value="">Select a category</option>
-              {categories.map((category) => (
+              {sortedCategories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.fullPath}
                 </option>

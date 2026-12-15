@@ -16,6 +16,7 @@ import {
 } from '@headlessui/react';
 import { api } from '../../api';
 import type { Category } from '../../types';
+import { sortCategories } from './categoryHelpers';
 
 export function CreateCategoryForm({
   categories,
@@ -31,6 +32,7 @@ export function CreateCategoryForm({
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const sortedCategories = sortCategories(categories);
   const selectedParent = categories.find((category) => String(category.id) === parentId);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -122,7 +124,7 @@ export function CreateCategoryForm({
                           >
                             Root category
                           </ListboxOption>
-                          {categories.map((category) => (
+                          {sortedCategories.map((category) => (
                             <ListboxOption
                               key={category.id}
                               value={String(category.id)}

@@ -17,6 +17,7 @@ import {
   Select,
 } from '@headlessui/react';
 import type { Attribute, Category, DictionaryValue } from '../../../types';
+import { sortCategories } from '../../categories/categoryHelpers';
 import { CreateProductAttributes } from './CreateProductAttributes';
 
 const controlClassName =
@@ -59,6 +60,7 @@ export function CreateProductFormView({
   onAddAttrValue: (attributeId: number) => void;
   onRemoveAttrValue: (attributeId: number, index: number) => void;
 }) {
+  const sortedCategories = sortCategories(categories);
   const selectedCategory = categories.find((category) => String(category.id) === categoryId);
   const [categoryError, setCategoryError] = useState(false);
 
@@ -167,7 +169,7 @@ export function CreateProductFormView({
                           >
                             Select a category
                           </ListboxOption>
-                          {categories.map((category) => (
+                          {sortedCategories.map((category) => (
                             <ListboxOption
                               key={category.id}
                               value={String(category.id)}
