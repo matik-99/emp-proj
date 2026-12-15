@@ -1,14 +1,20 @@
-import { Button } from '@headlessui/react';
 import type { Category } from '../../types';
+import { CategoryTableRow } from './CategoryTableRow';
 
 export function CategoriesTable({
   categories,
   deletingCategoryId,
   onDelete,
+  onCreated,
+  notify,
+  onError,
 }: {
   categories: Category[];
   deletingCategoryId: number | null;
   onDelete: (category: Category) => Promise<void>;
+  onCreated: () => Promise<void>;
+  notify: (message: string) => void;
+  onError: (error: unknown) => void;
 }) {
   return (
     <section className="flex flex-col gap-3">
@@ -38,33 +44,16 @@ export function CategoriesTable({
               </tr>
             ) : (
               categories.map((category) => (
-                <tr
+                <CategoryTableRow
                   key={category.id}
-                  className="border-b border-zinc-800/80 transition-colors last:border-b-0 hover:bg-zinc-800/45"
-                >
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-400">
-                    {category.id}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-white">
-                    {category.name}
-                  </td>
-                  <td className="px-4 py-3">
-                    <code className="rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 font-mono text-xs text-zinc-100">
-                      {category.path}
-                    </code>
-                  </td>
-                  <td className="px-4 py-3 text-zinc-300">{category.fullPath}</td>
-                  <td className="px-4 py-3">
-                    <Button
-                      type="button"
-                      onClick={() => void onDelete(category)}
-                      disabled={deletingCategoryId !== null}
-                      className="inline-flex cursor-pointer items-center justify-center rounded-md border border-red-400/45 bg-zinc-800 px-2.5 py-1.5 text-xs font-semibold text-red-300 transition data-[hover]:bg-zinc-700 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55"
-                    >
-                      {deletingCategoryId === category.id ? 'Deleting...' : 'Delete'}
-                    </Button>
-                  </td>
-                </tr>
+                  category={category}
+                  categories={categories}
+                  deletingCategoryId={deletingCategoryId}
+                  onDelete={onDelete}
+                  onCreated={onCreated}
+                  notify={notify}
+                  onError={onError}
+                />
               ))
             )}
           </tbody>

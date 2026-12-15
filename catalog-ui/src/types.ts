@@ -2,6 +2,7 @@ export type AttributeDataType = 'TEXT' | 'NUMBER' | 'BOOLEAN' | 'DICTIONARY';
 
 export interface Category {
   id: number;
+  parentId: number | null;
   name: string;
   path: string;
   fullPath: string;

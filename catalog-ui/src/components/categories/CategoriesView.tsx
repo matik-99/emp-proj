@@ -46,6 +46,9 @@ export function CategoriesView({
         categories={categories}
         deletingCategoryId={deletingCategoryId}
         onDelete={deleteCategory}
+        onCreated={onCreated}
+        notify={notify}
+        onError={onError}
       />
     </div>
   );
