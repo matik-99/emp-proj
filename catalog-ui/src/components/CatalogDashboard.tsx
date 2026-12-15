@@ -3,7 +3,7 @@ import { api } from '../api';
 import type { Attribute, Category, Page, Product } from '../types';
 import { AttributesView } from './attributes/AttributesView';
 import { CategoriesView } from './categories/CategoriesView';
-import { DictionaryValuesView } from './DictionaryValuesView';
+import { DictionaryValuesView } from './dictionary-values/DictionaryValuesView';
 import { ProductsView } from './products/ProductsView';
 
 type Tab = 'categories' | 'attributes' | 'dictionary' | 'products';
