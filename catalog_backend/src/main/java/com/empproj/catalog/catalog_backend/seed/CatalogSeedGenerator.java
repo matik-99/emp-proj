@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -116,7 +117,7 @@ public class CatalogSeedGenerator {
 
         System.out.println("6/6 Seeding product_attribute_values via COPY...");
         seedProductAttributeValues(
-            copyManager, products, effectiveCategoryAttrs, attributes, dictIdsByAttribute);
+            copyManager, products, effectiveCategoryAttrs, dictIdsByAttribute);
 
         markSeeded(conn);
         conn.commit();
@@ -301,17 +302,6 @@ public class CatalogSeedGenerator {
                     }
                 }
             }
-            for (int i = 0; combined.size() < 18 && i < categories.size(); i++) {
-                for (AttributeDef attribute :
-                    directByCategory.getOrDefault(categories.get(i).id, List.of())) {
-                    if (seen.add(attribute.id)) {
-                        combined.add(attribute);
-                        if (combined.size() >= 22) {
-                            break;
-                        }
-                    }
-                }
-            }
             resolved.put(category.id, combined);
         }
         return resolved;
@@ -412,24 +402,33 @@ public class CatalogSeedGenerator {
         CopyManager copyManager,
         List<ProductStub> products,
         Map<Long, List<AttributeDef>> effectiveCategoryAttrs,
-        List<AttributeDef> allAttributes,
         Map<Long, List<Long>> dictIdsByAttribute
     ) throws SQLException, IOException {
+        // Generated attributes are assigned to each product's category; keep the schema default.
         String copySql = """
             COPY product_attribute_values (
                 product_id, attribute_id, value_text, value_number,
-                value_boolean, dictionary_value_id, is_orphaned
+                value_boolean, dictionary_value_id
             ) FROM STDIN WITH (FORMAT CSV, NULL '\\N')
             """;
         StringBuilder batch = new StringBuilder(PAV_COPY_BATCH_SIZE * 48);
         int rowsInBatch = 0;
         for (ProductStub product : products) {
-            List<AttributeDef> available =
-                effectiveCategoryAttrs.getOrDefault(product.categoryId, allAttributes);
+            List<AttributeDef> available = effectiveCategoryAttrs.get(product.categoryId);
+            if (available == null) {
+                throw new IllegalStateException(
+                    "No assigned attributes found for category " + product.categoryId);
+            }
             boolean active = "ACTIVE".equals(product.status);
             int targetRows = active ? 16 + random.nextInt(9) : 5 + random.nextInt(20);
             List<AttributeDef> shuffled = new ArrayList<>(available);
             Collections.shuffle(shuffled, random);
+            int requiredCount = (int) available.stream().filter(attribute -> attribute.required).count();
+            // Put required attributes first and reserve one row for each, so only DRAFT products can miss them.
+            shuffled.sort(Comparator.comparing((AttributeDef attribute) -> !attribute.required));
+            if (active) {
+                targetRows = Math.max(targetRows, requiredCount);
+            }
             int emitted = 0;
             for (AttributeDef attribute : shuffled) {
                 if (emitted >= targetRows) {
@@ -438,11 +437,10 @@ public class CatalogSeedGenerator {
                 if (attribute.required && !active && random.nextDouble() < 0.35) {
                     continue;
                 }
-                int repeats = attribute.multiValued && random.nextDouble() < 0.35
+                int repeats = attribute.multiValued && !attribute.required && random.nextDouble() < 0.35
                     ? 2 + random.nextInt(2) : 1;
                 for (int repeat = 0; repeat < repeats && emitted < targetRows; repeat++) {
-                    appendPavRow(batch, product.id, attribute, dictIdsByAttribute,
-                        random.nextDouble() < 0.01);
+                    appendPavRow(batch, product.id, attribute, dictIdsByAttribute);
                     emitted++;
                     rowsInBatch++;
                     if (rowsInBatch >= PAV_COPY_BATCH_SIZE) {
@@ -460,7 +458,7 @@ public class CatalogSeedGenerator {
 
     private void appendPavRow(
         StringBuilder csv, long productId, AttributeDef attribute,
-        Map<Long, List<Long>> dictIdsByAttribute, boolean orphaned
+        Map<Long, List<Long>> dictIdsByAttribute
     ) {
         String text = "\\N";
         String number = "\\N";
@@ -483,7 +481,7 @@ public class CatalogSeedGenerator {
         }
         csv.append(productId).append(',').append(attribute.id).append(',')
             .append(text).append(',').append(number).append(',').append(bool).append(',')
-            .append(dictionaryId).append(',').append(orphaned ? "t" : "f").append('\n');
+            .append(dictionaryId).append('\n');
     }
 
     private static String formatEan13(long first12Digits) {
