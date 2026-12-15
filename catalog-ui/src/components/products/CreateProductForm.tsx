@@ -23,7 +23,7 @@ export function CreateProductForm({
   const [status, setStatus] = useState('DRAFT');
   const [effectiveAttrs, setEffectiveAttrs] = useState<Attribute[]>([]);
   const [dictOptions, setDictOptions] = useState<Record<number, DictionaryValue[]>>({});
-  const [attrInputs, setAttrInputs] = useState<Record<number, string>>({});
+  const [attrInputs, setAttrInputs] = useState<Record<number, string[]>>({});
 
   const onCategoryChange = async (catId: string) => {
     setCategoryId(catId);
@@ -47,25 +47,47 @@ export function CreateProductForm({
     }
   };
 
-  const setAttrValue = (attributeId: number, value: string) => {
-    setAttrInputs((previous) => ({ ...previous, [attributeId]: value }));
+  const setAttrValue = (attributeId: number, index: number, value: string) => {
+    setAttrInputs((previous) => {
+      const values = [...(previous[attributeId] ?? [''])];
+      values[index] = value;
+      return { ...previous, [attributeId]: values };
+    });
+  };
+
+  const addAttrValue = (attributeId: number) => {
+    setAttrInputs((previous) => ({
+      ...previous,
+      [attributeId]: [...(previous[attributeId] ?? ['']), ''],
+    }));
+  };
+
+  const removeAttrValue = (attributeId: number, index: number) => {
+    setAttrInputs((previous) => {
+      const values = [...(previous[attributeId] ?? [''])];
+      if (values.length === 1) {
+        values[0] = '';
+      } else {
+        values.splice(index, 1);
+      }
+      return { ...previous, [attributeId]: values };
+    });
   };
 
   const submitProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
-      const attributesPayload: ProductAttributeInput[] = effectiveAttrs
-        .filter((attribute) => attrInputs[attribute.id] !== undefined && attrInputs[attribute.id] !== '')
-        .map((attribute) => {
-          const raw = attrInputs[attribute.id];
-          return {
+      const attributesPayload: ProductAttributeInput[] = effectiveAttrs.flatMap((attribute) =>
+        (attrInputs[attribute.id] ?? [])
+          .filter((raw) => raw.trim() !== '')
+          .map((raw) => ({
             attributeId: attribute.id,
             valueText: attribute.dataType === 'TEXT' ? raw : null,
             valueNumber: attribute.dataType === 'NUMBER' ? Number(raw) : null,
             valueBoolean: attribute.dataType === 'BOOLEAN' ? raw === 'true' : null,
             dictionaryValueId: attribute.dataType === 'DICTIONARY' ? Number(raw) : null,
-          };
-        });
+          })),
+      );
 
       await api.createProduct({
         ean,
@@ -125,28 +147,61 @@ export function CreateProductForm({
           <div style={{ padding: 12, background: '#f8fafc', borderRadius: 6 }}>
             <strong>Inherited / Effective Attributes:</strong>
             {effectiveAttrs.map((attribute) => {
-              const fieldProps = {
-                attribute,
-                value: attrInputs[attribute.id] || '',
-                onValueChange: setAttrValue,
-              };
+              const values = attrInputs[attribute.id] ?? [''];
+              return (
+                <div key={attribute.id}>
+                  {values.map((value, index) => {
+                    const fieldProps = {
+                      attribute,
+                      value,
+                      onValueChange: (_attributeId: number, newValue: string) =>
+                        setAttrValue(attribute.id, index, newValue),
+                    };
+                    const fieldKey = `${attribute.id}-${index}`;
+                    let field;
 
-              switch (attribute.dataType) {
-                case 'TEXT':
-                  return <TextAttributeField key={attribute.id} {...fieldProps} />;
-                case 'NUMBER':
-                  return <NumberAttributeField key={attribute.id} {...fieldProps} />;
-                case 'BOOLEAN':
-                  return <BooleanAttributeField key={attribute.id} {...fieldProps} />;
-                case 'DICTIONARY':
-                  return (
-                    <DictionaryAttributeField
-                      key={attribute.id}
-                      {...fieldProps}
-                      dictionaryValues={dictOptions[attribute.id] || []}
-                    />
-                  );
-              }
+                    switch (attribute.dataType) {
+                      case 'TEXT':
+                        field = <TextAttributeField key={fieldKey} {...fieldProps} />;
+                        break;
+                      case 'NUMBER':
+                        field = <NumberAttributeField key={fieldKey} {...fieldProps} />;
+                        break;
+                      case 'BOOLEAN':
+                        field = <BooleanAttributeField key={fieldKey} {...fieldProps} />;
+                        break;
+                      case 'DICTIONARY':
+                        field = (
+                          <DictionaryAttributeField
+                            key={fieldKey}
+                            {...fieldProps}
+                            dictionaryValues={dictOptions[attribute.id] || []}
+                          />
+                        );
+                        break;
+                    }
+
+                    return (
+                      <div key={fieldKey} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {field}
+                        {attribute.multiValued && (
+                          <button
+                            type="button"
+                            onClick={() => removeAttrValue(attribute.id, index)}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {attribute.multiValued && (
+                    <button type="button" onClick={() => addAttrValue(attribute.id)}>
+                      Add value
+                    </button>
+                  )}
+                </div>
+              );
             })}
           </div>
         )}
