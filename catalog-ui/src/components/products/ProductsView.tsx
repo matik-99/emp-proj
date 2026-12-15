@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Category, Page, Product, ProductSort, ProductSortField } from '../../types';
+import type {
+  Category,
+  Page,
+  Product,
+  ProductSort,
+  ProductSortField,
+  ProductStatusFilter,
+} from '../../types';
 import {
   DEFAULT_PRODUCT_SORT,
   fetchProductsPage,
@@ -32,11 +39,19 @@ export function ProductsView({
   const [productQuery, setProductQuery] = useState('');
   const [pageNumber, setPageNumber] = useState(0);
   const [sort, setSort] = useState<ProductSort>(DEFAULT_PRODUCT_SORT);
+  const [statusFilter, setStatusFilter] = useState<ProductStatusFilter>('');
+  const [categoryIdFilter, setCategoryIdFilter] = useState<number | undefined>();
   const [searchVersion, setSearchVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void fetchProductsPage(productQuery, pageNumber, sort)
+    void fetchProductsPage(
+      productQuery,
+      pageNumber,
+      sort,
+      statusFilter || undefined,
+      categoryIdFilter,
+    )
       .then((page) => {
         if (!active) return;
         setProductsPage(page);
@@ -50,7 +65,16 @@ export function ProductsView({
     return () => {
       active = false;
     };
-  }, [onError, pageNumber, productQuery, refreshToken, searchVersion, sort]);
+  }, [
+    categoryIdFilter,
+    onError,
+    pageNumber,
+    productQuery,
+    refreshToken,
+    searchVersion,
+    sort,
+    statusFilter,
+  ]);
 
   const searchProducts = useCallback((query: string) => {
     setProductQuery(query.trim());
@@ -74,9 +98,25 @@ export function ProductsView({
     setPageNumber(0);
   }, []);
 
+  const changeProductStatus = useCallback((status: ProductStatusFilter) => {
+    setStatusFilter(status);
+    setPageNumber(0);
+  }, []);
+
+  const changeProductCategory = useCallback((categoryId: number | undefined) => {
+    setCategoryIdFilter(categoryId);
+    setPageNumber(0);
+  }, []);
+
   const refreshProducts = useCallback(async () => {
     try {
-      const page = await fetchProductsPage(productQuery, pageNumber, sort);
+      const page = await fetchProductsPage(
+        productQuery,
+        pageNumber,
+        sort,
+        statusFilter || undefined,
+        categoryIdFilter,
+      );
       setProductsPage(page);
       if (page.number !== pageNumber) {
         setPageNumber(page.number ?? 0);
@@ -84,7 +124,7 @@ export function ProductsView({
     } catch (error) {
       onError(error);
     }
-  }, [onError, pageNumber, productQuery, sort]);
+  }, [categoryIdFilter, onError, pageNumber, productQuery, sort, statusFilter]);
 
   if (!visible) return null;
 
@@ -104,6 +144,10 @@ export function ProductsView({
         onPageChange={changeProductsPage}
         sort={sort}
         onSortChange={changeProductSort}
+        statusFilter={statusFilter}
+        onStatusChange={changeProductStatus}
+        categoryIdFilter={categoryIdFilter}
+        onCategoryChange={changeProductCategory}
         onRefresh={refreshProducts}
         notify={notify}
         onError={onError}

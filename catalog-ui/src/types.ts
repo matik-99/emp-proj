@@ -38,6 +38,9 @@ export interface ProductSort {
   direction: ProductSortDirection;
 }
 
+export type ProductStatus = 'DRAFT' | 'ACTIVE';
+export type ProductStatusFilter = ProductStatus | '';
+
 export interface ProductAttributeInput {
   attributeId: number;
   valueText: string | null;

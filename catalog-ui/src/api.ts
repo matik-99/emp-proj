@@ -7,6 +7,7 @@ import type {
   ProductAttributeInput,
   ProductCreateInput,
   ProductSort,
+  ProductStatus,
   ProductUpdateInput,
 } from './types';
 
@@ -80,7 +81,7 @@ export const api = {
     sort,
   }: {
     categoryId?: number;
-    status?: string;
+    status?: ProductStatus;
     q?: string;
     page?: number;
     size?: number;
