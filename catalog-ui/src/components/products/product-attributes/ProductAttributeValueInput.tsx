@@ -21,19 +21,19 @@ export function ProductAttributeValueInput({
     <>
       <label htmlFor={inputId}>
         {attribute.name} {attribute.required ? '*' : ''}
-        {missing && (
+        {missing ? (
           <span className="products-attr-required-missing"> Required - missing</span>
-        )}
+        ) : null}
       </label>
-      {attribute.dataType === 'TEXT' && (
+      {attribute.dataType === 'TEXT' ? (
         <input
           id={inputId}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           disabled={saving}
         />
-      )}
-      {attribute.dataType === 'NUMBER' && (
+      ) : null}
+      {attribute.dataType === 'NUMBER' ? (
         <input
           id={inputId}
           type="number"
@@ -42,8 +42,8 @@ export function ProductAttributeValueInput({
           onChange={(event) => onValueChange(event.target.value)}
           disabled={saving}
         />
-      )}
-      {attribute.dataType === 'BOOLEAN' && (
+      ) : null}
+      {attribute.dataType === 'BOOLEAN' ? (
         <select
           id={inputId}
           value={value}
@@ -54,8 +54,8 @@ export function ProductAttributeValueInput({
           <option value="true">true</option>
           <option value="false">false</option>
         </select>
-      )}
-      {attribute.dataType === 'DICTIONARY' && (
+      ) : null}
+      {attribute.dataType === 'DICTIONARY' ? (
         <select
           id={inputId}
           value={value}
@@ -64,10 +64,12 @@ export function ProductAttributeValueInput({
         >
           <option value="">-- unset --</option>
           {dictionaryValues.map((item) => (
-            <option key={item.id} value={item.id}>{item.value}</option>
+            <option key={item.id} value={item.id}>
+              {item.value}
+            </option>
           ))}
         </select>
-      )}
+      ) : null}
     </>
   );
 }

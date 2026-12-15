@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @layer components {
   .attributes-page {
@@ -139,7 +139,9 @@
     font-size: 0.875rem;
     line-height: 1.25rem;
     box-shadow: var(--shadow-sm);
-    transition: border-color 150ms, outline-color 150ms;
+    transition:
+      border-color 150ms,
+      outline-color 150ms;
   }
 
   .attributes-control[data-focus] {

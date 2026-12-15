@@ -1,10 +1,6 @@
 import { useState } from 'react';
 
-export function ProductSearchBar({
-  onSearch,
-}: {
-  onSearch: (query: string) => Promise<void>;
-}) {
+export function ProductSearchBar({ onSearch }: { onSearch: (query: string) => Promise<void> }) {
   const [query, setQuery] = useState('');
 
   return (

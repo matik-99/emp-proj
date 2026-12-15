@@ -111,9 +111,7 @@ export function AttributeCreateForm({
                     </Description>
                     <Select
                       value={dataType}
-                      onChange={(event) =>
-                        setDataType(event.target.value as Attribute['dataType'])
-                      }
+                      onChange={(event) => setDataType(event.target.value as Attribute['dataType'])}
                       className="attributes-control"
                     >
                       <option value="TEXT">Text</option>
@@ -146,10 +144,7 @@ export function AttributeCreateForm({
                 </div>
 
                 <div className="attributes-form-submit">
-                  <Button
-                    type="submit"
-                    className="attributes-submit-button"
-                  >
+                  <Button type="submit" className="attributes-submit-button">
                     {isSubmitting ? 'Creating...' : 'Create Attribute'}
                   </Button>
                 </div>

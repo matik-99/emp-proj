@@ -1,8 +1,10 @@
 import type { Category } from '../../../types';
 import { CategoryTableRow, type CategoryTableRowProps } from './CategoryTableRow';
 
-interface CategoryTreeRowsProps
-  extends Omit<CategoryTableRowProps, 'category' | 'depth' | 'hasChildren' | 'expanded' | 'onToggle'> {
+interface CategoryTreeRowsProps extends Omit<
+  CategoryTableRowProps,
+  'category' | 'depth' | 'hasChildren' | 'expanded' | 'onToggle'
+> {
   childrenByParentId: Map<number | null, Category[]>;
   expandedCategoryIds: Set<number>;
   onToggleCategory: (categoryId: number) => void;

@@ -1,7 +1,11 @@
 import type { Attribute } from '../../../types';
 import { Field, Label, Select } from '@headlessui/react';
 
-export function BooleanAttributeField({ attribute, value, onValueChange }: {
+export function BooleanAttributeField({
+  attribute,
+  value,
+  onValueChange,
+}: {
   attribute: Attribute;
   value: string;
   onValueChange: (attributeId: number, value: string) => void;

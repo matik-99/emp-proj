@@ -30,12 +30,13 @@ export function CategoryEditRow({
   onError: (error: unknown) => void;
 }) {
   const [name, setName] = useState(category.name);
-  const [parentId, setParentId] = useState(category.parentId == null ? '' : String(category.parentId));
+  const [parentId, setParentId] = useState(
+    category.parentId == null ? '' : String(category.parentId),
+  );
   const [saving, setSaving] = useState(false);
   const availableParents = categories.filter(
     (candidate) =>
-      candidate.id !== category.id
-      && !candidate.path.split('/').includes(String(category.id)),
+      candidate.id !== category.id && !candidate.path.split('/').includes(String(category.id)),
   );
   const isBusy = saving || deletingCategoryId !== null;
 
@@ -102,7 +103,7 @@ export function CategoryEditRow({
             disabled={saving}
             className="categories-edit-control categories-edit-parent"
           >
-            {category.parentId == null && <option value="">Root category</option>}
+            {category.parentId == null ? <option value="">Root category</option> : null}
             {availableParents.map((parent) => (
               <option key={parent.id} value={parent.id}>
                 {parent.fullPath}

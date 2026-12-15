@@ -1,11 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  Button,
-  Field,
-  Fieldset,
-  Input,
-  Label,
-} from '@headlessui/react';
+import { Button, Field, Fieldset, Input, Label } from '@headlessui/react';
 import { api } from '../../api';
 
 export function CreateDictionaryValueForm({
@@ -41,10 +35,7 @@ export function CreateDictionaryValueForm({
     <section className="dictionary-panel">
       <h3 className="dictionary-panel-title">Add a value</h3>
       <form onSubmit={(event) => void addValue(event)}>
-        <Fieldset
-          disabled={isSubmitting}
-          className="dictionary-create-fields"
-        >
+        <Fieldset disabled={isSubmitting} className="dictionary-create-fields">
           <Field className="dictionary-value-field">
             <Label className="dictionary-field-label">Value</Label>
             <Input
@@ -55,10 +46,7 @@ export function CreateDictionaryValueForm({
               className="dictionary-control"
             />
           </Field>
-          <Button
-            type="submit"
-            className="dictionary-submit-button"
-          >
+          <Button type="submit" className="dictionary-submit-button">
             {isSubmitting ? 'Adding...' : 'Add value'}
           </Button>
         </Fieldset>

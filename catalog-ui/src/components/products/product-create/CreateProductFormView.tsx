@@ -105,7 +105,7 @@ export function CreateProductFormView({
                   <Field className="space-y-1.5">
                     <Label className="block text-sm font-medium text-zinc-200">EAN</Label>
                     <Description className="text-xs text-zinc-500">
-                      Enter the product's barcode number.
+                      Enter the product&apos;s barcode number.
                     </Description>
                     <Input
                       value={ean}
@@ -179,11 +179,11 @@ export function CreateProductFormView({
                         </ListboxOptions>
                       </div>
                     </Listbox>
-                    {categoryError && (
+                    {categoryError ? (
                       <p role="alert" className="text-xs text-red-300">
                         Select a category before creating the product.
                       </p>
-                    )}
+                    ) : null}
                   </Field>
 
                   <Field className="space-y-1.5">

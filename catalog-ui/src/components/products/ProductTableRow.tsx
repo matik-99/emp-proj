@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { api } from '../../api';
 import type { Category, Product, ProductAttributeEntry } from '../../types';
 import { ProductAttributeCell } from './product-attributes/ProductAttributeCell';
@@ -23,28 +23,32 @@ export function ProductTableRow({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [missingRequiredAttributes, setMissingRequiredAttributes] = useState(false);
-  const attributes = (product.attributes ?? []) as ProductAttributeEntry[];
+  const attributes = useMemo(
+    () => (product.attributes ?? []) as ProductAttributeEntry[],
+    [product.attributes],
+  );
 
   useEffect(() => {
     if (!editing) return;
 
     let active = true;
-    void api.getCategoryEffectiveAttributes(categoryId)
+    void api
+      .getCategoryEffectiveAttributes(categoryId)
       .then((effectiveAttributes) => {
         if (!active) return;
         const missing = effectiveAttributes.some((attribute) => {
           if (!attribute.required) return false;
-          const existing = attributes.find(
-            (item) => item.attributeName === attribute.name,
+          const existing = attributes.find((item) => item.attributeName === attribute.name);
+          return (
+            !existing ||
+            existing.orphaned ||
+            (attribute.dataType === 'TEXT' &&
+              (!existing.valueText || existing.valueText.trim() === '')) ||
+            (attribute.dataType === 'NUMBER' && existing.valueNumber == null) ||
+            (attribute.dataType === 'BOOLEAN' && existing.valueBoolean == null) ||
+            (attribute.dataType === 'DICTIONARY' &&
+              (!existing.dictionaryValue || existing.dictionaryValue.trim() === ''))
           );
-          return !existing
-            || existing.orphaned
-            || (attribute.dataType === 'TEXT'
-              && (!existing.valueText || existing.valueText.trim() === ''))
-            || (attribute.dataType === 'NUMBER' && existing.valueNumber == null)
-            || (attribute.dataType === 'BOOLEAN' && existing.valueBoolean == null)
-            || (attribute.dataType === 'DICTIONARY'
-              && (!existing.dictionaryValue || existing.dictionaryValue.trim() === ''));
         });
         setMissingRequiredAttributes(missing);
       })
@@ -66,9 +70,7 @@ export function ProductTableRow({
     event.preventDefault();
     setSaving(true);
     try {
-      const effectiveStatus = status === 'ACTIVE' && missingRequiredAttributes
-        ? 'DRAFT'
-        : status;
+      const effectiveStatus = status === 'ACTIVE' && missingRequiredAttributes ? 'DRAFT' : status;
       await api.updateProduct(product.id, {
         name,
         categoryId: Number(categoryId),
@@ -120,7 +122,9 @@ export function ProductTableRow({
             required
             disabled={saving}
           />
-        ) : product.name}
+        ) : (
+          product.name
+        )}
       </td>
       <td className="products-td-category">
         {editing ? (
@@ -138,7 +142,9 @@ export function ProductTableRow({
               </option>
             ))}
           </select>
-        ) : product.categoryFullPath}
+        ) : (
+          product.categoryFullPath
+        )}
       </td>
       <td className="products-td-status">
         {editing ? (
@@ -183,11 +189,7 @@ export function ProductTableRow({
               className="products-action-button products-action-edit"
               disabled={saving}
             >
-              {saving
-                ? 'Saving…'
-                : missingRequiredAttributes
-                  ? 'Save as Draft'
-                  : 'Save'}
+              {saving ? 'Saving…' : missingRequiredAttributes ? 'Save as Draft' : 'Save'}
             </button>
             <button
               type="button"

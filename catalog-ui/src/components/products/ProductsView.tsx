@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type {
-  Category,
-  Page,
-  Product,
-} from '../../types';
+import type { Category, Page, Product } from '../../types';
 import { fetchProductsPage, PRODUCTS_PAGE_SIZE } from './productPageHelpers';
 import { CreateProductForm } from './product-create/CreateProductForm';
 import { ProductsTable } from './ProductsTable';

@@ -104,18 +104,18 @@ export function CreateCategoryForm({
                     <Listbox value={parentId} onChange={setParentId} name="parentId">
                       <div className="categories-parent-picker">
                         <ListboxButton className="categories-form-control categories-parent-button">
-                          <span className={selectedParent ? 'categories-selected-parent' : 'categories-parent-placeholder'}>
+                          <span
+                            className={
+                              selectedParent
+                                ? 'categories-selected-parent'
+                                : 'categories-parent-placeholder'
+                            }
+                          >
                             {selectedParent?.fullPath ?? 'Root category'}
                           </span>
-                          <span
-                            aria-hidden="true"
-                            className="categories-parent-caret"
-                          />
+                          <span aria-hidden="true" className="categories-parent-caret" />
                         </ListboxButton>
-                        <ListboxOptions
-                          anchor="bottom start"
-                          className="categories-parent-options"
-                        >
+                        <ListboxOptions anchor="bottom start" className="categories-parent-options">
                           <ListboxOption
                             value=""
                             className="categories-parent-option categories-parent-option-root"
@@ -138,10 +138,7 @@ export function CreateCategoryForm({
                 </div>
 
                 <div className="categories-submit-row">
-                  <Button
-                    type="submit"
-                    className="categories-submit-button"
-                  >
+                  <Button type="submit" className="categories-submit-button">
                     {isSubmitting ? 'Creating...' : 'Create Category'}
                   </Button>
                 </div>

@@ -70,9 +70,7 @@ export function AttributeTableRow({
 
   return (
     <tr className="attributes-row">
-      <td className="attributes-cell attributes-cell-id">
-        {attribute.id}
-      </td>
+      <td className="attributes-cell attributes-cell-id">{attribute.id}</td>
       <td className="attributes-cell">
         {editing ? (
           <input
@@ -85,9 +83,7 @@ export function AttributeTableRow({
             className="attributes-inline-input attributes-inline-code"
           />
         ) : (
-          <code className="attributes-code">
-            {attribute.code}
-          </code>
+          <code className="attributes-code">{attribute.code}</code>
         )}
       </td>
       <td className="attributes-cell attributes-cell-name">
@@ -101,7 +97,9 @@ export function AttributeTableRow({
             disabled={saving}
             className="attributes-inline-input attributes-inline-name"
           />
-        ) : attribute.name}
+        ) : (
+          attribute.name
+        )}
       </td>
       <td className="attributes-cell">
         {editing ? (
@@ -119,9 +117,7 @@ export function AttributeTableRow({
             <option value="DICTIONARY">DICTIONARY</option>
           </select>
         ) : (
-          <span className="attributes-data-type">
-            {attribute.dataType}
-          </span>
+          <span className="attributes-data-type">{attribute.dataType}</span>
         )}
       </td>
       <td className="attributes-cell">
@@ -135,7 +131,9 @@ export function AttributeTableRow({
             disabled={saving}
             className="attributes-row-checkbox"
           />
-        ) : renderFlag(attribute.required)}
+        ) : (
+          renderFlag(attribute.required)
+        )}
       </td>
       <td className="attributes-cell">
         {editing ? (
@@ -148,7 +146,9 @@ export function AttributeTableRow({
             disabled={saving}
             className="attributes-row-checkbox"
           />
-        ) : renderFlag(attribute.multiValued)}
+        ) : (
+          renderFlag(attribute.multiValued)
+        )}
       </td>
       <td className="attributes-cell">
         {editing ? (

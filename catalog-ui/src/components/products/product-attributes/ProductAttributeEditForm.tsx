@@ -35,25 +35,31 @@ export function ProductAttributeEditForm({
     <form className="products-attr-edit" onSubmit={onSubmit}>
       {attributes.length === 0 ? (
         <span className="products-empty-attr">No effective attributes.</span>
-      ) : attributes.map((attribute) => (
-        <ProductAttributeEditRow
-          key={attribute.id}
-          attribute={attribute}
-          dictionaryValues={dictionaryValues[attribute.id] ?? []}
-          missing={isRequiredValueMissing(attribute.id)}
-          productId={productId}
-          saving={saving}
-          values={inputs[attribute.id] ?? ['']}
-          onAddValue={() => onAddValue(attribute.id)}
-          onRemoveValue={(index) => onRemoveValue(attribute.id, index)}
-          onValueChange={(index, value) => onValueChange(attribute.id, index, value)}
-        />
-      ))}
+      ) : (
+        attributes.map((attribute) => (
+          <ProductAttributeEditRow
+            key={attribute.id}
+            attribute={attribute}
+            dictionaryValues={dictionaryValues[attribute.id] ?? []}
+            missing={isRequiredValueMissing(attribute.id)}
+            productId={productId}
+            saving={saving}
+            values={inputs[attribute.id] ?? ['']}
+            onAddValue={() => onAddValue(attribute.id)}
+            onRemoveValue={(index) => onRemoveValue(attribute.id, index)}
+            onValueChange={(index, value) => onValueChange(attribute.id, index, value)}
+          />
+        ))
+      )}
       <div className="products-actions">
-        <button type="submit" className="products-action-button products-action-edit" disabled={saving}>
+        <button
+          type="submit"
+          className="products-action-button products-action-edit"
+          disabled={saving}
+        >
           {saveLabel}
         </button>
-        {attributes.length > 0 && (
+        {attributes.length > 0 ? (
           <button
             type="button"
             className="products-action-button products-action-delete"
@@ -62,7 +68,7 @@ export function ProductAttributeEditForm({
           >
             Remove all
           </button>
-        )}
+        ) : null}
         <button
           type="button"
           className="products-action-button"

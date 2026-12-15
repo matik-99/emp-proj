@@ -1,7 +1,11 @@
 import type { Attribute } from '../../../types';
 import { Field, Input, Label } from '@headlessui/react';
 
-export function NumberAttributeField({ attribute, value, onValueChange }: {
+export function NumberAttributeField({
+  attribute,
+  value,
+  onValueChange,
+}: {
   attribute: Attribute;
   value: string;
   onValueChange: (attributeId: number, value: string) => void;

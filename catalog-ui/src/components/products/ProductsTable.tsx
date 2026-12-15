@@ -26,9 +26,7 @@ export function ProductsTable({
   return (
     <section className="products-section">
       <div className="products-header">
-        <h2 className="products-title">
-          Products ({productsPage.totalElements})
-        </h2>
+        <h2 className="products-title">Products ({productsPage.totalElements})</h2>
         <ProductSearchBar onSearch={onSearch} />
       </div>
 
@@ -36,14 +34,30 @@ export function ProductsTable({
         <table className="products-table">
           <thead className="products-thead">
             <tr>
-              <th scope="col" className="products-th">ID</th>
-              <th scope="col" className="products-th">EAN</th>
-              <th scope="col" className="products-th">Name</th>
-              <th scope="col" className="products-th">Category</th>
-              <th scope="col" className="products-th">Status</th>
-              <th scope="col" className="products-th">Version</th>
-              <th scope="col" className="products-th">Attributes</th>
-              <th scope="col" className="products-th">Actions</th>
+              <th scope="col" className="products-th">
+                ID
+              </th>
+              <th scope="col" className="products-th">
+                EAN
+              </th>
+              <th scope="col" className="products-th">
+                Name
+              </th>
+              <th scope="col" className="products-th">
+                Category
+              </th>
+              <th scope="col" className="products-th">
+                Status
+              </th>
+              <th scope="col" className="products-th">
+                Version
+              </th>
+              <th scope="col" className="products-th">
+                Attributes
+              </th>
+              <th scope="col" className="products-th">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="products-tbody">
@@ -68,10 +82,7 @@ export function ProductsTable({
           </tbody>
         </table>
       </div>
-      <ProductsPagination
-        productsPage={productsPage}
-        onPageChange={onPageChange}
-      />
+      <ProductsPagination productsPage={productsPage} onPageChange={onPageChange} />
     </section>
   );
 }

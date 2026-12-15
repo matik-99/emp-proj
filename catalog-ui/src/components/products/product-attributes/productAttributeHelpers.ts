@@ -10,7 +10,11 @@ export function formatAttributeValue(attr: ProductAttributeEntry): string {
   if (attr.valueBoolean !== null && attr.valueBoolean !== undefined) {
     return attr.valueBoolean ? 'true' : 'false';
   }
-  if (attr.dictionaryValue !== null && attr.dictionaryValue !== undefined && attr.dictionaryValue !== '') {
+  if (
+    attr.dictionaryValue !== null &&
+    attr.dictionaryValue !== undefined &&
+    attr.dictionaryValue !== ''
+  ) {
     return attr.dictionaryValue;
   }
   return '—';

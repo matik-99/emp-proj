@@ -9,10 +9,7 @@ import { ProductsView } from './products/ProductsView';
 type Tab = 'categories' | 'attributes' | 'dictionary' | 'products';
 
 function fetchCatalogData() {
-  return Promise.all([
-    api.getCategories(),
-    api.getAttributes(),
-  ]);
+  return Promise.all([api.getCategories(), api.getAttributes()]);
 }
 
 export default function CatalogDashboard() {
@@ -64,7 +61,9 @@ export default function CatalogDashboard() {
   const tabs: Tab[] = ['categories', 'attributes', 'dictionary', 'products'];
 
   return (
-    <div style={{ maxWidth: 960, margin: '24px auto', fontFamily: 'sans-serif', padding: '0 16px' }}>
+    <div
+      style={{ maxWidth: 960, margin: '24px auto', fontFamily: 'sans-serif', padding: '0 16px' }}
+    >
       <h1>Catalog API Smoke Test</h1>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
@@ -89,26 +88,50 @@ export default function CatalogDashboard() {
             {item.toUpperCase()}
           </button>
         ))}
-        <button onClick={() => void refreshCatalogData()} style={{ marginLeft: 'auto', padding: '8px 12px' }}>
+        <button
+          onClick={() => void refreshCatalogData()}
+          style={{ marginLeft: 'auto', padding: '8px 12px' }}
+        >
           Refresh Data
         </button>
       </div>
 
-      {error && (
-        <div style={{ padding: 12, background: '#fee2e2', color: '#991b1b', borderRadius: 6, marginBottom: 16 }}>
+      {error ? (
+        <div
+          style={{
+            padding: 12,
+            background: '#fee2e2',
+            color: '#991b1b',
+            borderRadius: 6,
+            marginBottom: 16,
+          }}
+        >
           <strong>Error:</strong> {error}
         </div>
-      )}
-      {message && (
-        <div style={{ padding: 12, background: '#dcfce7', color: '#166534', borderRadius: 6, marginBottom: 16 }}>
+      ) : null}
+      {message ? (
+        <div
+          style={{
+            padding: 12,
+            background: '#dcfce7',
+            color: '#166534',
+            borderRadius: 6,
+            marginBottom: 16,
+          }}
+        >
           {message}
         </div>
-      )}
+      ) : null}
 
-      {tab === 'categories' && (
-        <CategoriesView categories={categories} onCreated={refreshCatalogData} notify={notify} onError={handleError} />
-      )}
-      {tab === 'attributes' && (
+      {tab === 'categories' ? (
+        <CategoriesView
+          categories={categories}
+          onCreated={refreshCatalogData}
+          notify={notify}
+          onError={handleError}
+        />
+      ) : null}
+      {tab === 'attributes' ? (
         <AttributesView
           categories={categories}
           attributes={attributes}
@@ -116,10 +139,10 @@ export default function CatalogDashboard() {
           notify={notify}
           onError={handleError}
         />
-      )}
-      {tab === 'dictionary' && (
+      ) : null}
+      {tab === 'dictionary' ? (
         <DictionaryValuesView attributes={attributes} notify={notify} onError={handleError} />
-      )}
+      ) : null}
       <ProductsView
         categories={categories}
         refreshToken={productsRefreshToken}

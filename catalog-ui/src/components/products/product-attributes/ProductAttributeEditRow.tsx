@@ -51,7 +51,7 @@ export function ProductAttributeEditRow({
           </div>
         );
       })}
-      {attribute.multiValued && (
+      {attribute.multiValued ? (
         <button
           type="button"
           className="products-action-button"
@@ -60,7 +60,7 @@ export function ProductAttributeEditRow({
         >
           Add value
         </button>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -40,12 +40,13 @@ export function ProductAttributeCell({
   const hasAttributeValue = (attributeId: number, inputs = attrInputs) =>
     (inputs[attributeId] ?? []).some((value) => value.trim() !== '');
 
-  const updateAttrInputs = (update: (previous: Record<number, string[]>) => Record<number, string[]>) => {
+  const updateAttrInputs = (
+    update: (previous: Record<number, string[]>) => Record<number, string[]>,
+  ) => {
     setAttrInputs((previous) => {
       const next = update(previous);
       const missing = effectiveAttributes.some(
-        (attribute) => attribute.required
-          && !hasAttributeValue(attribute.id, next),
+        (attribute) => attribute.required && !hasAttributeValue(attribute.id, next),
       );
       onMissingRequiredAttributesChange(missing);
       return next;
@@ -85,18 +86,18 @@ export function ProductAttributeCell({
       const attrs = await api.getCategoryEffectiveAttributes(String(categoryId));
       const dictEntries: Record<number, DictionaryValue[]> = {};
 
-      await Promise.all(attrs.map(async (attribute) => {
-        if (attribute.dataType === 'DICTIONARY') {
-          const page = await api.getDictionaryValues(attribute.id);
-          dictEntries[attribute.id] = page.content ?? [];
-        }
-      }));
+      await Promise.all(
+        attrs.map(async (attribute) => {
+          if (attribute.dataType === 'DICTIONARY') {
+            const page = await api.getDictionaryValues(attribute.id);
+            dictEntries[attribute.id] = page.content ?? [];
+          }
+        }),
+      );
 
       const inputs: Record<number, string[]> = {};
       for (const attribute of attrs) {
-        const existing = attributes.filter(
-          (item) => item.attributeName === attribute.name,
-        );
+        const existing = attributes.filter((item) => item.attributeName === attribute.name);
         if (existing.length === 0) continue;
 
         const storedValues = existing.map((item) => {
@@ -119,9 +120,11 @@ export function ProductAttributeCell({
       setDictionaryValues(dictEntries);
       setAttrInputs(inputs);
       onMissingRequiredAttributesChange(
-        attrs.some((attribute) => attribute.required && (
-          !(inputs[attribute.id] ?? []).some((value) => value.trim() !== '')
-        )),
+        attrs.some(
+          (attribute) =>
+            attribute.required &&
+            !(inputs[attribute.id] ?? []).some((value) => value.trim() !== ''),
+        ),
       );
       setEditing(true);
     } catch (err) {
@@ -137,8 +140,7 @@ export function ProductAttributeCell({
 
     try {
       const missingRequiredAttribute = effectiveAttributes.some(
-        (attribute) => attribute.required
-          && !hasAttributeValue(attribute.id),
+        (attribute) => attribute.required && !hasAttributeValue(attribute.id),
       );
 
       if (status === 'ACTIVE' && missingRequiredAttribute) {
@@ -198,16 +200,15 @@ export function ProductAttributeCell({
   const cancelEditing = () => {
     const missingInStoredAttributes = effectiveAttributes.some((attribute) => {
       if (!attribute.required) return false;
-      const existingValues = attributes.filter(
-        (item) => item.attributeName === attribute.name,
+      const existingValues = attributes.filter((item) => item.attributeName === attribute.name);
+      return !existingValues.some(
+        (existing) =>
+          !existing.orphaned &&
+          (existing.valueText != null ||
+            existing.valueNumber != null ||
+            existing.valueBoolean != null ||
+            existing.dictionaryValue != null),
       );
-      return !existingValues.some((existing) => (
-        !existing.orphaned
-        && (existing.valueText != null
-          || existing.valueNumber != null
-          || existing.valueBoolean != null
-          || existing.dictionaryValue != null)
-      ));
     });
     onMissingRequiredAttributesChange(missingInStoredAttributes);
     setEditing(false);
@@ -224,24 +225,25 @@ export function ProductAttributeCell({
         inputs={attrInputs}
         productId={productId}
         saving={saving}
-        saveLabel={saving
-          ? 'Saving…'
-          : missingRequiredAttribute
-            ? 'Save attributes as Draft'
-            : 'Save attributes'}
+        saveLabel={
+          saving
+            ? 'Saving…'
+            : missingRequiredAttribute
+              ? 'Save attributes as Draft'
+              : 'Save attributes'
+        }
         onAddValue={addAttrValue}
         onCancel={cancelEditing}
         onRemoveAll={() => void removeAllAttributes()}
         onRemoveValue={removeAttrValue}
         onSubmit={saveAttributes}
         onValueChange={setAttrValue}
-        isRequiredValueMissing={(attributeId) => (
-          effectiveAttributes.some((attribute) => (
-            attribute.id === attributeId
-            && attribute.required
-            && !hasAttributeValue(attributeId)
-          ))
-        )}
+        isRequiredValueMissing={(attributeId) =>
+          effectiveAttributes.some(
+            (attribute) =>
+              attribute.id === attributeId && attribute.required && !hasAttributeValue(attributeId),
+          )
+        }
       />
     );
   }

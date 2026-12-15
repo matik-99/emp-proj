@@ -12,12 +12,7 @@ interface CategoriesViewProps {
   onError: (error: unknown) => void;
 }
 
-export function CategoriesView({
-  categories,
-  onCreated,
-  notify,
-  onError,
-}: CategoriesViewProps) {
+export function CategoriesView({ categories, onCreated, notify, onError }: CategoriesViewProps) {
   const [deletingCategoryId, setDeletingCategoryId] = useState<number | null>(null);
 
   const deleteCategory = async (category: Category) => {

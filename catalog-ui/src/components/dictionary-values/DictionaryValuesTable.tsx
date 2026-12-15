@@ -62,9 +62,15 @@ export function DictionaryValuesTable({
         <table className="dictionary-table">
           <thead className="dictionary-table-head">
             <tr>
-              <th scope="col" className="dictionary-table-heading">ID</th>
-              <th scope="col" className="dictionary-table-heading">Value</th>
-              <th scope="col" className="dictionary-table-heading">Actions</th>
+              <th scope="col" className="dictionary-table-heading">
+                ID
+              </th>
+              <th scope="col" className="dictionary-table-heading">
+                Value
+              </th>
+              <th scope="col" className="dictionary-table-heading">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="dictionary-table-body">

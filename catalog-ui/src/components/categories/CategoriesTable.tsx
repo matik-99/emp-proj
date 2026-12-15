@@ -17,16 +17,13 @@ export function CategoriesTable({
   notify: (message: string) => void;
   onError: (error: unknown) => void;
 }) {
-  const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<number>>(
-    () => new Set(),
-  );
+  const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<number>>(() => new Set());
   const categoriesById = new Map(categories.map((category) => [category.id, category]));
   const childrenByParentId = new Map<number | null, Category[]>();
 
   for (const category of categories) {
-    const parentId = category.parentId != null && categoriesById.has(category.parentId)
-      ? category.parentId
-      : null;
+    const parentId =
+      category.parentId != null && categoriesById.has(category.parentId) ? category.parentId : null;
     const siblings = childrenByParentId.get(parentId) ?? [];
     siblings.push(category);
     childrenByParentId.set(parentId, siblings);
@@ -55,9 +52,7 @@ export function CategoriesTable({
   return (
     <section className="categories-section">
       <div className="categories-header">
-        <h2 className="categories-title">
-          Categories ({categories.length})
-        </h2>
+        <h2 className="categories-title">Categories ({categories.length})</h2>
         <div className="categories-tree-controls">
           <button
             type="button"
@@ -82,10 +77,18 @@ export function CategoriesTable({
         <table className="categories-table">
           <thead className="categories-table-head">
             <tr>
-              <th scope="col" className="categories-table-heading">ID</th>
-              <th scope="col" className="categories-table-heading">Name</th>
-              <th scope="col" className="categories-table-heading">Full Path</th>
-              <th scope="col" className="categories-table-heading">Actions</th>
+              <th scope="col" className="categories-table-heading">
+                ID
+              </th>
+              <th scope="col" className="categories-table-heading">
+                Name
+              </th>
+              <th scope="col" className="categories-table-heading">
+                Full Path
+              </th>
+              <th scope="col" className="categories-table-heading">
+                Actions
+              </th>
             </tr>
           </thead>
           {categories.length === 0 ? (

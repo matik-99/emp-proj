@@ -32,15 +32,18 @@ export function CreateProductAttributes({
       {attributes.map((attribute) => {
         const values = attributeInputs[attribute.id] ?? [''];
         return (
-          <Fieldset key={attribute.id} className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
+          <Fieldset
+            key={attribute.id}
+            className="space-y-3 rounded-lg border border-zinc-800 bg-zinc-900/60 p-4"
+          >
             <Legend className="px-1 text-sm font-semibold text-indigo-300">
               {attribute.name}
-              {attribute.required && (
+              {attribute.required ? (
                 <>
                   {' '}
                   <span className="text-red-300">Required</span>
                 </>
-              )}
+              ) : null}
             </Legend>
             {values.map((value, index) => {
               const fieldProps = {
@@ -76,7 +79,7 @@ export function CreateProductAttributes({
               return (
                 <div key={fieldKey} className="flex items-end gap-3">
                   <div className="min-w-0 flex-1">{field}</div>
-                  {attribute.multiValued && (
+                  {attribute.multiValued ? (
                     <button
                       type="button"
                       onClick={() => onRemoveValue(attribute.id, index)}
@@ -84,11 +87,11 @@ export function CreateProductAttributes({
                     >
                       Remove
                     </button>
-                  )}
+                  ) : null}
                 </div>
               );
             })}
-            {attribute.multiValued && (
+            {attribute.multiValued ? (
               <button
                 type="button"
                 onClick={() => onAddValue(attribute.id)}
@@ -96,7 +99,7 @@ export function CreateProductAttributes({
               >
                 Add value
               </button>
-            )}
+            ) : null}
           </Fieldset>
         );
       })}

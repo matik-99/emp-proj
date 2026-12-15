@@ -11,10 +11,7 @@ import type {
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
-async function request<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
@@ -34,10 +31,7 @@ export const api = {
   getCategory: (categoryId: number) => request<Category>(`/categories/${categoryId}`),
   createCategory: (body: { name: string; parentId: number | null }) =>
     request<Category>('/categories', { method: 'POST', body: JSON.stringify(body) }),
-  updateCategory: (
-    categoryId: number,
-    body: { name: string; parentId: number | null },
-  ) =>
+  updateCategory: (categoryId: number, body: { name: string; parentId: number | null }) =>
     request<Category>(`/categories/${categoryId}`, {
       method: 'PATCH',
       body: JSON.stringify(body),
@@ -67,26 +61,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ value }),
     }),
-  updateDictionaryValue: (
-    attributeId: number,
-    dictionaryValueId: number,
-    value: string,
-  ) =>
-    request<DictionaryValue>(
-      `/attributes/${attributeId}/dictionary/${dictionaryValueId}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify({ value }),
-      },
-    ),
-  deleteDictionaryValue: (
-    attributeId: number,
-    dictionaryValueId: number,
-  ) =>
-    request<null>(
-      `/attributes/${attributeId}/dictionary/${dictionaryValueId}`,
-      { method: 'DELETE' },
-    ),
+  updateDictionaryValue: (attributeId: number, dictionaryValueId: number, value: string) =>
+    request<DictionaryValue>(`/attributes/${attributeId}/dictionary/${dictionaryValueId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ value }),
+    }),
+  deleteDictionaryValue: (attributeId: number, dictionaryValueId: number) =>
+    request<null>(`/attributes/${attributeId}/dictionary/${dictionaryValueId}`, {
+      method: 'DELETE',
+    }),
   getProducts: ({
     categoryId,
     status,

@@ -43,8 +43,7 @@ export function ProductAttributeDisplay({
   if (attributes.length === 0) {
     return (
       <div className="products-attr-box">
-        <span className="products-empty-attr">—</span>{' '}
-        {editButton}
+        <span className="products-empty-attr">—</span> {editButton}
       </div>
     );
   }
@@ -69,9 +68,9 @@ export function ProductAttributeDisplay({
                     </span>
                   </div>
                   <div className="products-attr-meta">
-                    {group.values.some((attribute) => attribute.orphaned) && (
+                    {group.values.some((attribute) => attribute.orphaned) ? (
                       <span className="products-attr-orphan">orphaned</span>
-                    )}
+                    ) : null}
                   </div>
                 </li>
               ))}

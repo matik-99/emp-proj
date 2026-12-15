@@ -22,13 +22,27 @@ export function AttributesTable({
         <table className="attributes-table">
           <thead className="attributes-table-head">
             <tr>
-              <th scope="col" className="attributes-table-heading">ID</th>
-              <th scope="col" className="attributes-table-heading">Code</th>
-              <th scope="col" className="attributes-table-heading">Name</th>
-              <th scope="col" className="attributes-table-heading">Type</th>
-              <th scope="col" className="attributes-table-heading">Required</th>
-              <th scope="col" className="attributes-table-heading">Multi-valued</th>
-              <th scope="col" className="attributes-table-heading">Actions</th>
+              <th scope="col" className="attributes-table-heading">
+                ID
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Code
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Name
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Type
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Required
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Multi-valued
+              </th>
+              <th scope="col" className="attributes-table-heading">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="attributes-table-body">

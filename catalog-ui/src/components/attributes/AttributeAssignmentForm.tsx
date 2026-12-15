@@ -1,12 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import {
-  Button,
-  Description,
-  Field,
-  Fieldset,
-  Label,
-  Select,
-} from '@headlessui/react';
+import { Button, Description, Field, Fieldset, Label, Select } from '@headlessui/react';
 import { api } from '../../api';
 import type { Attribute, Category } from '../../types';
 
@@ -47,14 +40,8 @@ export function AttributeAssignmentForm({
         </p>
       </div>
 
-      <form
-        onSubmit={assignAttribute}
-        className="attributes-assignment-form"
-      >
-        <Fieldset
-          disabled={isSubmitting}
-          className="attributes-assignment-fieldset"
-        >
+      <form onSubmit={assignAttribute} className="attributes-assignment-form">
+        <Fieldset disabled={isSubmitting} className="attributes-assignment-fieldset">
           <Field className="attributes-field">
             <Label className="attributes-label">Category</Label>
             <Description className="attributes-description">
@@ -95,10 +82,7 @@ export function AttributeAssignmentForm({
             </Select>
           </Field>
 
-          <Button
-            type="submit"
-            className="attributes-submit-button"
-          >
+          <Button type="submit" className="attributes-submit-button">
             {isSubmitting ? 'Assigning...' : 'Assign Attribute'}
           </Button>
         </Fieldset>
