@@ -9,9 +9,9 @@ import type {
   ProductStatusFilter,
 } from '../../types';
 import type { Category } from '../../types';
-import { ProductSearchBar } from './ProductSearchBar';
-import { ProductsFilters } from './ProductsFilters';
-import { ProductsPagination } from './ProductsPagination';
+import { ProductSearchBar } from './product-controls/ProductSearchBar';
+import { ProductsFilters } from './product-controls/ProductsFilters';
+import { ProductsPagination } from './product-controls/ProductsPagination';
 import { ProductsTableHeader } from './ProductsTableHeader';
 import { ProductTableRow } from './ProductTableRow';
 

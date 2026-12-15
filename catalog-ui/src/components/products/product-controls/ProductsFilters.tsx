@@ -1,4 +1,4 @@
-import type { Category, ProductStatusFilter } from '../../types';
+import type { Category, ProductStatusFilter } from '../../../types';
 
 export function ProductsFilters({
   categories,

@@ -1,5 +1,5 @@
-import type { Page, Product } from '../../types';
-import { PRODUCTS_PAGE_SIZE } from './productPageHelpers';
+import type { Page, Product } from '../../../types';
+import { PRODUCTS_PAGE_SIZE } from '../productPageHelpers';
 
 export function ProductsPagination({
   productsPage,
